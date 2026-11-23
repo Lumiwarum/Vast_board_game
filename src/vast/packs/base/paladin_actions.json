@@ -1,0 +1,207 @@
+[
+  {
+    "group": "Start of turn",
+    "name": "Collect hero cubes",
+    "cost": "Start of turn",
+    "instruction": "Gather all your assigned hero cubes into the unassigned pool. Resolve any equipped start-of-turn treasures."
+  },
+  {
+    "group": "Take actions",
+    "name": "Prepare",
+    "cost": "1 hero cube",
+    "instruction": "Raise Strength and Defense by one until the cubes are collected. You may prepare during another action."
+  },
+  {
+    "group": "Take actions",
+    "name": "Sprint",
+    "cost": "1 hero cube",
+    "instruction": "Follow open edges through up to two Lit tiles. A figure that forces combat blocks its tile for Sprint. Winged Boots extend the distance."
+  },
+  {
+    "group": "Take actions",
+    "name": "Crusade",
+    "cost": "1 hero cube",
+    "instruction": "Stay or move one space across an open edge. Resolve the room in order: reveal, combat, shrine, treasure.",
+    "choices": [
+      "Stay here",
+      "Move one space"
+    ]
+  },
+  {
+    "group": "Crusade",
+    "name": "Orient a revealed room",
+    "cost": "On entering a Dark tile",
+    "instruction": "Choose a facing which connects back to your origin. Fill open adjacent crypts from the tile stack, apply the room effect and gain 2 Grit."
+  },
+  {
+    "group": "Crusade",
+    "name": "Attack a figure",
+    "cost": "On your tile",
+    "instruction": "Resolve compulsory fights first. Beat Defense to hit, gaining 1 Light. A forced miss after movement sends you back. Use the defender's hit effect.",
+    "choices": [
+      "Skeleton",
+      "Sorcerer or Giant Spider",
+      "Spiderling",
+      "Egg",
+      "Poltergeist"
+    ]
+  },
+  {
+    "group": "Crusade",
+    "name": "Use a Shrine",
+    "cost": "On a Shrine",
+    "instruction": "Choose a reward or exchange a discardable favor. For the exchange, draw three, keep one and discard two. Vigor and Illuminate are protected.",
+    "choices": [
+      "Gain 1 Fury",
+      "Gain 1 Light",
+      "Exchange a favor",
+      "Pass"
+    ]
+  },
+  {
+    "group": "Crusade",
+    "name": "Collect treasure",
+    "cost": "One treasure marker",
+    "instruction": "Remove the marker. The Manor draws two treasures, chooses one to offer and discards the other. Accept it or box it for 5 Grit. An exhausted deck also grants 5 Grit.",
+    "choices": [
+      "Keep offered treasure",
+      "Refuse offered treasure"
+    ]
+  },
+  {
+    "group": "Take actions",
+    "name": "Play a card",
+    "cost": "Favor or treasure in hand",
+    "instruction": "During the action phase, put the chosen card into play. Apply its ongoing effect or activate it at its printed timing.",
+    "choices": [
+      "Play a favor",
+      "Play a treasure"
+    ]
+  },
+  {
+    "group": "Progress",
+    "name": "Resolve Grit threshold",
+    "cost": "Cross a threshold",
+    "instruction": "At 7, 18, 32 or 41 Grit unlock a hero cube. At 13 or 25, choose one of three favors. Falling below a threshold costs one cube or discardable favor, respectively."
+  },
+  {
+    "group": "End of turn",
+    "name": "Finish actions",
+    "cost": "After an action",
+    "instruction": "If you did not hit the Spider this turn, gain 1 Fury. Fury is capped at 5, Light at 8."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Vigor",
+    "cost": "Fury equal to bonus, or 1 Fury",
+    "instruction": "For a Crusade, trade Fury for an equal Strength bonus. Alternatively, spend one Fury to breach a wall on your current tile.",
+    "choices": [
+      "Raise Crusade Strength",
+      "Breach a wall"
+    ]
+  },
+  {
+    "group": "Favor cards",
+    "name": "Illuminate",
+    "cost": "1 Light",
+    "instruction": "Choose your space or a visible adjacent tile. Add a lamp there (maximum one per tile) or remove a web there.",
+    "choices": [
+      "Place a lamp",
+      "Remove a web"
+    ]
+  },
+  {
+    "group": "Favor cards",
+    "name": "Pathfinder",
+    "cost": "After placing a lamp",
+    "instruction": "You may rotate the tile receiving the lamp. Rotation clears its breaches and force walls.",
+    "choices": [
+      "Keep facing",
+      "Quarter-turn clockwise",
+      "Half-turn",
+      "Quarter-turn counterclockwise"
+    ]
+  },
+  {
+    "group": "Favor cards",
+    "name": "Conjure",
+    "cost": "Once per turn",
+    "instruction": "Choose an open edge of your current tile and place a force wall there."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Divination",
+    "cost": "1 Light",
+    "instruction": "Reveal a Dark tile anywhere on the map, resolving its reveal without awarding exploration Grit."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Pillar of Light",
+    "cost": "2 Light",
+    "instruction": "Place the pillar on a visible adjacent tile without figures, excluding the Entrance. You may first remove the existing pillar. Its tile blocks figures and the pillar cannot be attacked."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Radiant Lamps",
+    "cost": "Persistent",
+    "instruction": "Lamps bar the Skeletons from choosing their Pit as a TUNNEL!! destination."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Dedication",
+    "cost": "On refusing treasure",
+    "instruction": "Replace the usual Grit reward for refusing treasure with 2 Light and 2 Fury."
+  },
+  {
+    "group": "Favor cards",
+    "name": "Disdain",
+    "cost": "On hitting a Skeleton",
+    "instruction": "For a Skeleton hit, replace the normal Light reward with 3 Grit."
+  },
+  {
+    "group": "Treasures",
+    "name": "Armor",
+    "cost": "Return card to box",
+    "instruction": "When losing Health, expend Armor to reduce that loss by one."
+  },
+  {
+    "group": "Treasures",
+    "name": "Winged Boots",
+    "cost": "During Sprint",
+    "instruction": "The Sprint limit becomes four spaces. The usual tile and enemy restrictions still apply."
+  },
+  {
+    "group": "Treasures",
+    "name": "Magic Mace",
+    "cost": "Once per turn",
+    "instruction": "Choose a wall bordering your tile and mark it with a breach."
+  },
+  {
+    "group": "Treasures",
+    "name": "Halo",
+    "cost": "Start of turn",
+    "instruction": "Add 1 Light to your supply on your board."
+  },
+  {
+    "group": "Treasures",
+    "name": "Fire Brand",
+    "cost": "3 Fury",
+    "instruction": "When attacking the Sorcerer or Giant Spider, you may box an additional Spiderling."
+  },
+  {
+    "group": "Treasures",
+    "name": "Holy Symbol",
+    "cost": "Start of turn",
+    "instruction": "Add 1 Fury to your board."
+  },
+  {
+    "group": "Treasures",
+    "name": "Prayer Beads",
+    "cost": "On a Shrine; box this card",
+    "instruction": "Draw a favor, then choose which resource to gain.",
+    "choices": [
+      "Gain 2 Fury",
+      "Gain 2 Light"
+    ]
+  }
+]

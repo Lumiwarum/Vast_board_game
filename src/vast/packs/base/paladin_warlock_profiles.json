@@ -1,0 +1,121 @@
+{
+  "paladin": {
+    "starting": {
+      "grit": 0,
+      "health": 7,
+      "hero_cubes": 3,
+      "light": 0,
+      "fury": 0,
+      "played_favors": [
+        "Vigor",
+        "Illuminate"
+      ]
+    },
+    "limits": {
+      "hero_cubes": 7,
+      "prepare_cubes": 4,
+      "fury": 5,
+      "light_and_lamps_combined": 8,
+      "health": 7,
+      "grit_min": 0,
+      "grit_max_verified": null
+    },
+    "grit": {
+      "gain_cube_at": [
+        7,
+        18,
+        32,
+        41
+      ],
+      "choose_favor_at": [
+        13,
+        25
+      ],
+      "favor_draw": 3,
+      "favor_keep": 1,
+      "reverse_bonuses_on_falling_below": true,
+      "protected_favors": [
+        "Vigor",
+        "Illuminate"
+      ]
+    },
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333#page=6",
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333#page=7",
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/VastTMM_Setup_Sheets.pdf?v=1636393315#page=1",
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/products/TMM_Paladin.jpg?v=1616857924"
+    ],
+    "verification_notes": [
+      "Grit dial thresholds are printed on its face; the rotating dial obscures the highest numerical entry. No upper cap is encoded."
+    ]
+  },
+  "warlock": {
+    "starting": {
+      "spells_track": 0,
+      "magic_cubes": 3,
+      "curses": 0,
+      "spell_hand": 0
+    },
+    "limits": {
+      "curse_markers": 20,
+      "magic_cubes": 5
+    },
+    "domination_slots": [
+      {
+        "minimum_curses": 3,
+        "effect": "sneak_max_steps",
+        "value": 3
+      },
+      {
+        "minimum_curses": 4,
+        "effect": "optional_discard_played_spell_to_draw",
+        "discard": 1,
+        "draw": 3
+      },
+      {
+        "minimum_curses": 4,
+        "effect": "gain_magic_cubes",
+        "value": 1
+      },
+      {
+        "minimum_curses": 5,
+        "effect": "gain_magic_cubes",
+        "value": 1
+      },
+      {
+        "minimum_curses": 6,
+        "effect": "skittish_curse_loss",
+        "value": 1
+      }
+    ],
+    "spells_track": {
+      "draw_by_position": [
+        0,
+        3,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        0,
+        3
+      ],
+      "maximum_position": 9,
+      "advance_on": [
+        "enemy_figure_enters_space",
+        "cursed_piece_removed"
+      ]
+    },
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333#page=15",
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/VastTMM_Setup_Sheets.pdf?v=1636393315#page=9",
+      "https://cdn.shopify.com/s/files/1/0106/0162/7706/products/Untitled-2.jpg?v=1616858083",
+      "https://www.moregamesplease.com/art-in-boardgames/2019/4/1/nick-brachmann-art-in-board-games-45"
+    ],
+    "verification_notes": [
+      "Count Spells-track positions upward from the gray starting space, index 0. The unobstructed component photograph confirms the third increment is blank.",
+      "Read each domination slot separately. Both 4-curse slots are individually eligible and grant different benefits. Removing a cursed piece during domination also triggers Hexomancer."
+    ]
+  }
+}

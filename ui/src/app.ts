@@ -7,7 +7,11 @@ type Observation = Record<Stat, number> & {
   ghost: boolean; truncated: boolean; revision: number; events: {text:string}[];
 };
 const $ = (id: string) => document.getElementById(id)!;
-const art = '/assets/private/';
+type OfflineNode = { observation: Observation; next: number[] };
+const encounter = document.getElementById('offline-encounter');
+const offline: OfflineNode[] | null = encounter ? JSON.parse(encounter.textContent!) : null;
+const art = offline ? './assets/private/' : '/assets/private/';
+let nodeIndex = 0;
 const columns = 'ABCDEFG';
 let state: Observation;
 let busy = false;
@@ -90,12 +94,22 @@ function render() {
   }));
 }
 async function refresh() {
+  if (offline) {
+    state = offline[nodeIndex].observation;
+    render();
+    return;
+  }
   const response = await fetch('/api/table');
   if (!response.ok) throw Error('Table unavailable');
   state = await response.json(); render();
 }
 async function submit(action: Action | null) {
   if (busy || !state) return;
+  if (offline) {
+    nodeIndex = action ? offline[nodeIndex].next[state.actions.indexOf(action)] : 0;
+    await refresh();
+    return;
+  }
   busy = true;
   try {
     const response = await fetch(action ? '/api/action' : '/api/reset', {
@@ -110,15 +124,23 @@ async function submit(action: Action | null) {
 for (const [id, labels] of [['coords', [...columns]], ['rows', [...'1234567']]] as const) {
   for (const label of labels) { const span = document.createElement('span'); span.textContent = label; $(id).append(span); }
 }
-for (const id of ['tableTab','guideTab']) $(id).onclick = () => {
+for (const id of ['factionTab','tableTab','guideTab']) $(id).onclick = () => {
+  const factions = id === 'factionTab';
   const guide = id === 'guideTab';
-  $('guide').hidden = !guide; $('play').hidden = guide; $('journal').hidden = guide;
-  $('tableTab').setAttribute('aria-pressed', String(!guide)); $('guideTab').setAttribute('aria-pressed', String(guide));
+  $('factions').hidden = !factions; $('encTitle').hidden = factions;
+  $('guide').hidden = !guide; $('play').hidden = factions || guide; $('journal').hidden = factions || guide;
+  for (const tab of ['factionTab','tableTab','guideTab']) $(tab).setAttribute('aria-pressed', String(tab === id));
 };
-const portrait = document.querySelector<HTMLImageElement>('.portrait')!;
+const portrait = document.querySelector<HTMLImageElement>('#play .portrait')!;
 portrait.onerror = () => { portrait.hidden = true; };
 if (portrait.complete && !portrait.naturalWidth) portrait.hidden = true;
-$('restart').onclick = () => ($('dialog') as HTMLDialogElement).showModal();
+$('restart').onclick = () => {
+  const factions = !$('factions').hidden;
+  $('dialog').querySelector('h2')!.textContent = factions ? 'Restart this practice position?' : 'Restart this encounter?';
+  $('dialog').querySelector('p')!.textContent = factions ? 'Return this faction to its opening practice position.' : 'Return the Paladin to the Entrance.';
+  $('confirm').textContent = factions ? 'Restart position' : 'Restart encounter';
+  ($('dialog') as HTMLDialogElement).showModal();
+};
 $('cancel').onclick = () => ($('dialog') as HTMLDialogElement).close();
-$('confirm').onclick = () => { ($('dialog') as HTMLDialogElement).close(); submit(null); };
+$('confirm').onclick = () => { ($('dialog') as HTMLDialogElement).close(); if (!$('factions').hidden) resetFactions(); else submit(null); };
 refresh().catch(() => { $('phase').textContent = 'Table unavailable'; $('hint').textContent = 'Restart the local Python server and refresh this page.'; });

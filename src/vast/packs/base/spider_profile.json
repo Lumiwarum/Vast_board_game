@@ -1,0 +1,177 @@
+{
+  "id": "spider",
+  "scope": "standard five-role base game",
+  "sources": {
+    "rulebook": {
+      "url": "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333",
+      "pages": [
+        3,
+        10,
+        11,
+        24
+      ]
+    },
+    "dial": {
+      "url": "https://boardgamegeek.com/image/5021112/vast-the-mysterious-manor",
+      "evidence": "Printed lookup table on the retail Terror dial, photographed 2019-10-25."
+    },
+    "production_card_library": {
+      "url": "https://ledercards.netlify.app/cards.min.json",
+      "evidence": "Records VAST-289 (Webs), VAST-290 (Fangs), VAST-291 (Eyes). Art filenames use indices 11, 3 and 7 respectively."
+    },
+    "workshop": {
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1226877155",
+      "evidence": "Public workshop deck named Spider Powers contains CardIDs 900 through 911."
+    }
+  },
+  "setup": {
+    "source": "rulebook:3,10,11",
+    "form": "giant_spider",
+    "location": [
+      3,
+      3
+    ],
+    "tile": "starting_pit",
+    "terror": 0,
+    "blood": 0,
+    "hand": {
+      "size": 3,
+      "method": "shuffle_and_draw"
+    },
+    "first_turn_form_change": false,
+    "supply": {
+      "spiderlings": 5,
+      "eggs": 3,
+      "blood_tokens": 15,
+      "web_tokens": 10,
+      "sorcerer": 1,
+      "giant_spider": 1
+    }
+  },
+  "power_deck": {
+    "sources": [
+      "production_card_library",
+      "workshop",
+      "rulebook:3"
+    ],
+    "total": 12,
+    "verification": "Retail component inventory verifies the total. The distribution of the twelve cards awaits a retail copy audit."
+  },
+  "terror_dial": {
+    "source": "dial",
+    "minimum": 0,
+    "maximum": 12,
+    "rows": [
+      {
+        "terror": 0,
+        "defense": 2,
+        "spirit": 3
+      },
+      {
+        "terror": 1,
+        "defense": 2,
+        "spirit": 3
+      },
+      {
+        "terror": 2,
+        "defense": 2,
+        "spirit": 4
+      },
+      {
+        "terror": 3,
+        "defense": 2,
+        "spirit": 4
+      },
+      {
+        "terror": 4,
+        "defense": 3,
+        "spirit": 4
+      },
+      {
+        "terror": 5,
+        "defense": 3,
+        "spirit": 4
+      },
+      {
+        "terror": 6,
+        "defense": 3,
+        "spirit": 5
+      },
+      {
+        "terror": 7,
+        "defense": 3,
+        "spirit": 5
+      },
+      {
+        "terror": 8,
+        "defense": 4,
+        "spirit": 5
+      },
+      {
+        "terror": 9,
+        "defense": 4,
+        "spirit": 5
+      },
+      {
+        "terror": 10,
+        "defense": 4,
+        "spirit": 3
+      },
+      {
+        "terror": 11,
+        "defense": 4,
+        "spirit": 2
+      },
+      {
+        "terror": 12,
+        "defense": 4,
+        "spirit": 2
+      }
+    ]
+  },
+  "forms": {
+    "source": "rulebook:10,11,24",
+    "sorcerer": {
+      "movement": 2,
+      "walls_per_turn": 0,
+      "power_target": "one_visible_tile",
+      "wild_power": "eyes",
+      "spells": [
+        "veil",
+        "tend",
+        "legs"
+      ]
+    },
+    "giant_spider": {
+      "movement": 3,
+      "walls_per_turn": 1,
+      "power_target": "two_resolutions_on_adjacent_tiles",
+      "wild_power": "fangs",
+      "spells": [
+        "lay_egg",
+        "legs"
+      ]
+    },
+    "spiderlings": {
+      "movement_per_figure": 4,
+      "walls_per_turn": "unlimited",
+      "power_target": "each_occupied_tile_once",
+      "wild_power": "webs",
+      "spells": [
+        "loot",
+        "legs"
+      ],
+      "cast_timing": "before_or_after_an_individual_move"
+    }
+  },
+  "escape": {
+    "required_terror": 12,
+    "location": "entrance",
+    "required_action": "move_out_through_the_stair_edge",
+    "source": "rulebook:10"
+  },
+  "evidence_limits": [
+    "The retail rulebook supplies the deck size and rules. The retail dial supplies the progression.",
+    "The public card library lists each distinct design once. The TTS deck verifies twelve occupied indices; the TTS face atlas could not be retrieved during the audit."
+  ]
+}

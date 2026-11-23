@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22212a"><title>The First Crusade · Vast</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="mast"><span class="brand">VAST</span><span class="brand-sub">THE MYSTERIOUS<br>MANOR</span></div><nav><button id="factionTab" aria-pressed="true">Faction actions</button><button id="tableTab" aria-pressed="false">First Crusade</button><button id="guideTab" aria-pressed="false">Field guide</button></nav><button id="restart" class="restart">↻ &nbsp; Restart</button></header>
+<main>
+<section id="factions" aria-labelledby="factionHeading">
+<div class="titleline"><div><div class="eyebrow"><i></i> BASE GAME ? RULES PRACTICE</div><h1 id="factionHeading">Faction actions</h1></div></div>
+<div id="rolePicker" aria-label="Choose a faction"></div>
+<label class="positionPicker">Practice position <select id="fMode"><option value="decision">Faction action</option><option value="victory">Victory decision</option></select></label>
+<div class="layout faction-layout">
+<section class="boardpanel"><div class="boardtitle"><div><span class="eyebrow warm">PRACTICE POSITION</span><h2 id="positionTitle">The Manor</h2></div></div>
+<div class="maparea"><div id="fCols" class="axiscols"></div><div class="maprow"><div id="fRows" class="axisrows"></div><div id="fBoard" aria-label="Manor map"></div></div></div>
+<div class="boardfoot" id="spaceContents" aria-live="polite">Select a space to inspect it.</div></section>
+<aside><section class="role"><div class="eyebrow">ACTIVE ROLE</div><h2 id="fRole"></h2><img class="portrait" id="fPortrait" alt=""><div class="stats" id="fStats"></div></section>
+<section class="actions"><div class="eyebrow">DECISION</div><h2 id="fPhase"></h2><p id="fRule"></p><label id="actionLabel">Action<select id="fAction"></select></label><label id="choiceLabel">Choice<select id="fChoice"></select></label>
+<p id="fHand"></p><div class="fButtons"><button class="primary" id="fCommit">Apply action</button><button class="secondary" id="fUndo">Undo</button></div><p role="status" id="fStatus"></p></section></aside></div>
+<section class="fJournal"><div class="eyebrow">SESSION RECORD</div><h2>Action journal</h2><ol id="fEvents"></ol></section>
+<details class="fJournal"><summary>Faction rules reference</summary><p>These entries describe the base game. Each practice position offers the choices implemented for its decision.</p><div id="fReference"></div></details>
+</section>
+<div id="encTitle" class="titleline" hidden><div><div class="eyebrow"><i></i> RULEBOOK ENCOUNTER &nbsp; / &nbsp; BASE GAME</div><h1>The First Crusade</h1></div><div class="round">TURN &nbsp;<b>01</b><span>Paladin</span></div></div>
+<div id="play" class="layout" hidden><section class="boardpanel"><div class="boardtitle"><div><span class="eyebrow warm">EXPLORATION MAP</span><h2>The Manor</h2></div><span class="maptag">7 × 7 crypts</span></div>
+<div class="maparea"><div id="coords"></div><div class="maprow"><div id="rows"></div><div id="board" aria-label="Manor map"></div></div></div>
+<div class="legend"><span><i class="ldark"></i>Dark tile</span><span><i class="llit"></i>Lit tile</span><span><i class="lmove"></i>Available move</span></div></section>
+<aside><section class="role"><div class="eyebrow">ACTIVE ROLE</div><h2>The Paladin</h2><p>Pillar of Light</p><img class="portrait" src="/assets/private/paladin.png" alt=""><div class="stats" id="stats"></div></section>
+<section class="actions"><div class="eyebrow">DECISION</div><h2 id="phase">Opening the table…</h2><p id="hint"></p><div id="actions"></div><p role="status" id="status"></p></section></aside></div>
+<section id="journal" hidden><div class="eyebrow">SESSION RECORD</div><h2>Turn journal</h2><ol id="events"></ol></section>
+<section id="guide" hidden><div class="eyebrow">FIELD GUIDE</div><h2>The Paladin’s first turn</h2><p>Follow the worked example on page 7. Your Paladin begins at D7 with three hero cubes. Move one space west to reveal a Dark tile, then choose how to face the encounter.</p><div class="guidegrid"><article><h3>Crusade</h3><p>Spend a hero cube to enter C7. Turn the room so an opening connects to the Entrance. Fill the open crypt beyond it and gain 2 Grit.</p></article><article><h3>Prepare</h3><p>Each cube spent on Prepare adds one Strength and one Defense for this turn. You can prepare during the encounter.</p></article><article><h3>Attack</h3><p>The Poltergeist has 1 Defense. A hit requires greater Strength. A tie or lower forces a retreat to the Entrance.</p></article></div><p>The demo ends after this encounter. The other four roles and the rest of the Paladin’s turn options are outside this example.</p><a href="https://vast.mm.livingrules.io/" target="_blank" rel="noreferrer">Read the living rules ↗</a></section></main>
+<dialog id="dialog"><h2>Restart this encounter?</h2><p>Your Paladin will return to the Entrance with three hero cubes.</p><div><button id="cancel">Keep playing</button><button id="confirm">Restart encounter</button></div></dialog>
+<script type="application/json" id="faction-data">{}</script>
+<script type="module" src="/app.js"></script></body></html>

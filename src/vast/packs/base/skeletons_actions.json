@@ -1,0 +1,204 @@
+[
+  {
+    "group": "Start turn",
+    "name": "Lose Stability",
+    "instruction": "Lose one Stability for each Skeleton standing on a Lit non-Pit tile.",
+    "cost": "Mandatory"
+  },
+  {
+    "group": "March Order",
+    "name": "Move",
+    "instruction": "Activate the next face-up Skeleton in order. Move up to five spaces. A lamp or web ends movement on entry. Crypts and grounds are accessible.",
+    "cost": "During activation"
+  },
+  {
+    "group": "March Order",
+    "name": "Strike",
+    "instruction": "Attack a figure sharing your tile. Count adjacent spaces occupied by Skeletons or cackling skulls for bonus Strength. Resolve Weak Bones after the attack. An unaffordable forced Strike returns you to the origin.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "March Order",
+    "name": "Loot",
+    "instruction": "Remove treasure from the active Skeleton's tile and gain two Stability.",
+    "cost": "One treasure; once per turn"
+  },
+  {
+    "group": "March Order",
+    "name": "Breach",
+    "instruction": "Open a wall bordering the active tile. The outer wall cannot be breached.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "March Order",
+    "name": "Tunnel",
+    "instruction": "Transfer the active Skeleton between Pits. Choose a destination free of enemy figures.",
+    "cost": "Start on a Pit"
+  },
+  {
+    "group": "March Order",
+    "name": "Arm",
+    "instruction": "Draw one gear card while occupying an Armory. Its Dark side also qualifies.",
+    "cost": "Armory required"
+  },
+  {
+    "group": "March Order",
+    "name": "Finish activation",
+    "instruction": "Proceed to the next Skeleton in March Order after any required attack has resolved.",
+    "cost": "Optional action may be skipped"
+  },
+  {
+    "group": "Ability",
+    "name": "Casty",
+    "instruction": "Put a cackling skulls token from supply in an adjacent space.",
+    "cost": "1 Stability and an available skulls token"
+  },
+  {
+    "group": "Ability",
+    "name": "Screamy",
+    "instruction": "Choose a Skeleton within two spaces and move it up to five. Avoid figures that would force it to attack.",
+    "cost": "1 Stability; once per turn"
+  },
+  {
+    "group": "Ability",
+    "name": "Shooty",
+    "instruction": "Modify Strike to attack a visible figure exactly two spaces away. Shooty survives making this ranged attack.",
+    "cost": "1 extra Stability in addition to Strike"
+  },
+  {
+    "group": "Ability",
+    "name": "Slashy",
+    "instruction": "Raise Slashy's base Strength to two for this turn.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "Ability",
+    "name": "Stabby",
+    "instruction": "After Stabby hits the Paladin, reduce the Paladin's Grit by four.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "Gear",
+    "name": "Equip gear",
+    "instruction": "Choose a gear card in hand and attach it to its named Skeleton. Its ability is available immediately.",
+    "cost": "During your turn"
+  },
+  {
+    "group": "Gear",
+    "name": "Use gear",
+    "instruction": "Resolve an equipped card's ability in its stated timing window. Pay its cost in addition to any underlying action.",
+    "cost": "As printed on gear"
+  },
+  {
+    "group": "Undead",
+    "name": "Respawn",
+    "instruction": "Roll the spawn die for the removed Skeleton. Place it at the rolled Spawn and move its card to the head of March Order.",
+    "cost": "On removal"
+  },
+  {
+    "group": "Finish turn",
+    "name": "Summon Skeleton",
+    "instruction": "Reveal the first facedown card in March Order and roll the spawn die to deploy that Skeleton.",
+    "cost": "3 Stability; once per turn"
+  },
+  {
+    "group": "Finish turn",
+    "name": "Gain Stability",
+    "instruction": "Increase Stability by two within the track limit.",
+    "cost": "Mandatory"
+  },
+{
+    "group": "Slashy gear",
+    "name": "Shield",
+    "instruction": "Slashy: Add one to Defense.",
+    "cost": "Equipped"
+  },
+  {
+    "group": "Slashy gear",
+    "name": "Great Axe",
+    "instruction": "Slashy: Waive the ordinary Strike cost.",
+    "cost": "Equipped"
+  },
+  {
+    "group": "Slashy gear",
+    "name": "Helmet",
+    "instruction": "Slashy: Ignore Slashy's Stability loss for starting on a Lit tile.",
+    "cost": "Equipped"
+  },
+  {
+    "group": "Casty gear",
+    "name": "Runestone",
+    "instruction": "Casty: At activation start, relocate one or both deployed skulls tokens to an adjacent space.",
+    "cost": "Equipped"
+  },
+  {
+    "group": "Casty gear",
+    "name": "Ash Staff",
+    "instruction": "Casty: Clear all lamps and webs from one neighboring tile.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "Casty gear",
+    "name": "Fetish",
+    "instruction": "Casty: Strike a visible figure at distance two. Casty survives this ranged Strike.",
+    "cost": "Normal Strike cost"
+  },
+  {
+    "group": "Stabby gear",
+    "name": "Poison",
+    "instruction": "Stabby: On a Paladin hit, inflict one additional Health loss and retire Poison from play.",
+    "cost": "1 Stability; single use"
+  },
+  {
+    "group": "Stabby gear",
+    "name": "Leather Boots",
+    "instruction": "Stabby: Increase the activation movement allowance to six.",
+    "cost": "Equipped"
+  },
+  {
+    "group": "Stabby gear",
+    "name": "Kukri",
+    "instruction": "Stabby: Double the Grit loss caused by Stabby's paid ability.",
+    "cost": "Normal ability cost"
+  },
+  {
+    "group": "Shooty gear",
+    "name": "Bomb Bag",
+    "instruction": "Shooty: Breach a visible wall or mark Shooty's tile as a Pit.",
+    "cost": "1 Stability",
+    "choices": [
+      "Breach a wall",
+      "Place a Pit"
+    ]
+  },
+  {
+    "group": "Shooty gear",
+    "name": "Blight Arrow",
+    "instruction": "Shooty: Select one direction. Clear all visible lamps and webs in that direction.",
+    "cost": "1 Stability"
+  },
+  {
+    "group": "Shooty gear",
+    "name": "Longbow",
+    "instruction": "Shooty: Allow the ranged Strike ability against visible targets two to four spaces away.",
+    "cost": "Normal ability and Strike costs"
+  },
+  {
+    "group": "Screamy gear",
+    "name": "Banner",
+    "instruction": "Screamy: Allow a second use of Screamy's ability this turn.",
+    "cost": "Normal ability cost per use"
+  },
+  {
+    "group": "Screamy gear",
+    "name": "Horn",
+    "instruction": "Screamy: Choose a Skeleton anywhere on the map for Screamy's ability.",
+    "cost": "Normal ability cost"
+  },
+  {
+    "group": "Screamy gear",
+    "name": "Pauldrons",
+    "instruction": "Screamy: Add one to Defense.",
+    "cost": "Equipped"
+  }
+]

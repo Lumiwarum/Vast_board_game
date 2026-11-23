@@ -187,7 +187,7 @@ h1 {
   inset:10.5% 10.5% 11%;
   display:flex;
 }
-#board {
+#board,#fBoard {
   width:100%;
   height:100%;
   display:grid;
@@ -195,7 +195,7 @@ h1 {
   border:1px solid #b3a1b142;
   background:#322d3a38;
 }
-#coords,#rows {
+#coords,#rows,.axiscols,.axisrows {
   font:600 .75rem/1 monospace;
   color:#f2dfcb;
   text-shadow:0 1px 3px #000;
@@ -204,13 +204,13 @@ h1 {
   text-align:center;
   position:absolute;
 }
-#coords {
+#coords,.axiscols {
   top:4%;
   left:10.5%;
   right:10.5%;
   grid-template-columns:repeat(7,1fr);
 }
-#rows {
+#rows,.axisrows {
   height:100%;
   width:9%;
   left:-10%;
@@ -540,3 +540,31 @@ dialog button {
     font-size:.72rem;
   }
 }
+#rolePicker,.fButtons {display:flex;flex-wrap:wrap;gap:.55rem;margin:.6rem 0 1.1rem}
+#rolePicker button {background:#fffcf8;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:.55rem 1rem}
+#rolePicker button[aria-pressed=true] {background:var(--plum);color:white;border-color:var(--plum)}
+.faction-layout aside,.faction-layout > * {min-width:0}
+.faction-layout .role {min-height:150px}
+.faction-layout .stats {margin-top:2rem}
+.faction-layout label {display:block;margin:.7rem 0 .3rem;font-weight:600}
+.faction-layout select {display:block;width:100%;font:inherit;background:#fffdf9;color:var(--ink);border:1px solid var(--line);padding:.5rem;border-radius:5px}
+#fHand,.boardfoot,.fJournal p,#fStatus {font-size:.88rem}
+#fHand {margin-top:.85rem}
+.boardfoot {padding:.9rem 1.4rem;border-top:1px solid #82748a;min-height:3rem}
+.fButtons {margin:.85rem 0 0}
+.fButtons button:disabled {opacity:.5;cursor:default}
+.fJournal {margin:1.1rem 0;padding:1.2rem 1.5rem;background:#fffaf3;border:1px solid var(--line);border-radius:8px}
+.fJournal h2 {font-size:1.7rem}
+.fJournal li {padding:.24rem}
+.fJournal h3 {margin:.7rem 0 .2rem}
+.fJournal summary {cursor:pointer;font-weight:600}
+#fReference details {padding:.35rem 0;border-top:1px solid var(--line)}
+#fReference p {margin:.4rem 0 .7rem}
+#fBoard .face {display:grid;place-items:center;font:700 clamp(.55rem,.95vw,.78rem)/1 sans-serif;color:#2b2024}
+#fBoard .wallN {border-top:3px solid #ffcf76}
+#fBoard .wallS {border-bottom:3px solid #ffcf76}
+#fBoard .wallW {border-left:3px solid #ffcf76}
+#fBoard .wallE {border-right:3px solid #ffcf76}
+#fBoard .counter {position:absolute;right:0;top:0;padding:1px 3px;background:#413148;color:white;border-radius:3px}
+@media(max-width:660px){header {padding:.4rem 3%} header nav {gap:.45rem} header button {font-size:.8rem} #rolePicker button {padding:.45rem .65rem}}
+.positionPicker {display:block;margin:0 0 1rem;color:var(--muted)} .positionPicker select {font:inherit;padding:.28rem .5rem;margin-left:.4rem;border:1px solid var(--line);background:#fffaf3;border-radius:4px}

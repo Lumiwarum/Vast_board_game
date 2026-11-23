@@ -52,3 +52,5 @@ Each linked original is individually available. These are complete web images. T
 To inspect an existing TTS copy later, place a saved-game or Workshop JSON file and its lawfully obtained image cache in `assets/private/tts/`. A local save is ordinarily under `Documents/My Games/Tabletop Simulator/Saves`. Read the file as data. For a custom deck, inspect its FaceURL, BackURL, NumWidth, NumHeight and CardIDs before extracting any card. The same card number can refer to different images across deck definitions. Record the exact mapping and rights before importing an atlas.
 
 Run `python tools/assets/inspect_tts.py assets/private/tts/save.json` to print the declared deck layouts, object and card identifiers, and image URLs. The tool reads JSON locally without executing scripts or retrieving the URLs.
+
+A subsequent audit identified the official Workshop room deck and 45 card indices. The room atlas returned a regional notice, leaving the retail face-by-face wall inventory unverified. The build excludes prototype tile sheets. [Official Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=1226877155)

@@ -1,0 +1,137 @@
+[
+  {
+    "group": "Curse and dominate",
+    "name": "Distribute curses",
+    "cost": "Available Curses",
+    "instruction": "Divide the Curses on your board as evenly as possible among treasures and poltergeists linked to you. Chains connect through surrounding spaces, including diagonals."
+  },
+  {
+    "group": "Curse and dominate",
+    "name": "Dominate a piece",
+    "cost": "Enough curses on a connected piece",
+    "instruction": "Choose an eligible piece and open track slot. The slot's value cannot exceed the piece's curses. Return those curses, place the piece on the track, and take its reward. Filling slot five wins only if the other four slots are filled.",
+    "choices": [
+      "Treasure",
+      "Poltergeist",
+      "Decline domination"
+    ]
+  },
+  {
+    "group": "Gain spells",
+    "name": "Learn a spell",
+    "cost": "3 spell cards in hand",
+    "instruction": "For each complete set of three cards in hand, put one into play and discard two. Learned cards remain active."
+  },
+  {
+    "group": "Collect cubes",
+    "name": "Collect magic cubes",
+    "cost": "Once before taking actions",
+    "instruction": "Gather magic cubes from their assigned spaces into your available pool."
+  },
+  {
+    "group": "Take actions",
+    "name": "Sneak",
+    "cost": "1 magic cube",
+    "instruction": "Travel up to two orthogonal steps. Walls and enemy tokens do not impede you. Finish on a crypt, Dark tile or Pit."
+  },
+  {
+    "group": "Take actions",
+    "name": "Summon Poltergeist",
+    "cost": "1 magic cube",
+    "instruction": "Choose a surrounding Lit tile that has no figures. Add a poltergeist from the supply."
+  },
+  {
+    "group": "Take actions",
+    "name": "Conjure Treasure",
+    "cost": "1 magic cube",
+    "instruction": "Choose a surrounding Dark tile free of figures. Place a treasure, then put a curse from supply beneath it for each poltergeist in your network."
+  },
+  {
+    "group": "Take actions",
+    "name": "Syphon",
+    "cost": "1 magic cube",
+    "instruction": "Count all surrounding figures other than poltergeists. Gain that many Curses."
+  },
+  {
+    "group": "Reactions",
+    "name": "Hexomancer",
+    "cost": "Cursed piece removed",
+    "instruction": "Advance one space on the Spells track when a piece bearing one or more curse markers leaves the map. Draw three spells upon reaching a spell symbol."
+  },
+  {
+    "group": "Reactions",
+    "name": "Skittish",
+    "cost": "Enemy figure enters your space",
+    "instruction": "Move to a nearest eligible crypt, Pit or Dark tile at least two spaces away. Remove half your board Curses (round the loss down under the role text). Advance the Spells track."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Strong Spirits",
+    "cost": "Persistent",
+    "instruction": "Set poltergeist Defense to 2."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Teleport",
+    "cost": "1 magic cube; once per turn",
+    "instruction": "Choose any Dark tile and move the Warlock directly to it."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Leap",
+    "cost": "Before or after Sneak",
+    "instruction": "You may jump in a straight line over Lit tiles to a crypt, Pit or Dark tile. Intervening walls and pieces do not obstruct the leap.",
+    "choices": [
+      "Before Sneak",
+      "After Sneak"
+    ]
+  },
+  {
+    "group": "Learned spells",
+    "name": "Refuel",
+    "cost": "After cursing multiple pieces",
+    "instruction": "Gain 2 Curses when a single distribution puts curses on at least two pieces."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Enclose",
+    "cost": "1 magic cube",
+    "instruction": "Choose open edges belonging to surrounding tiles and place two force walls."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Treasure Link",
+    "cost": "Persistent",
+    "instruction": "All treasures count as members of your network."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Grow",
+    "cost": "After Summon Poltergeist",
+    "instruction": "Repeat the summoning action once without assigning another cube. Choose a legal tile for the second figure."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Glower",
+    "cost": "End of turn with 5+ Curses",
+    "instruction": "Gain half the number of Curses currently on your board, rounding the gain upward."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Syphon Specialize",
+    "cost": "During Syphon",
+    "instruction": "Double the Curses gained when all figures you syphon from belong to a single player."
+  },
+  {
+    "group": "Learned spells",
+    "name": "Expand",
+    "cost": "End of turn",
+    "instruction": "As far as possible, reveal an empty tile, place a Dark tile, then add treasure on an empty tile."
+  },
+  {
+    "group": "End of turn",
+    "name": "Finish actions",
+    "cost": "After taking actions",
+    "instruction": "Resolve any end-of-turn effects from learned spells and finish your turn."
+  }
+]

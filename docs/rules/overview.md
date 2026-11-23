@@ -15,3 +15,5 @@ This demo follows the opening Paladin encounter on printed page 7 of the base-ga
 ## Reading the traceability table
 
 Each row in [traceability.csv](traceability.csv) identifies a rule and its evidence. VERIFIED means the cited publication supports that rule. INFERRED identifies an interpretation, and UNKNOWN identifies an unresolved question. IMPLEMENTED and TESTED apply to the specified subset only. A scenario boundary is a software choice. Reaching it does not determine the winner of Vast.
+
+The [automatic faction positions](automatic_actions.md) extend the original Crusade with a separate action and victory decision for each retail role.

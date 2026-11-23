@@ -1,0 +1,164 @@
+{
+  "source": "Leder Games, November 2019 rulebook p.3 setup diagram and embedded Manor board, pp. 12–13",
+  "rulebook": "https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333",
+  "manor_track_index": "total assigned cubes, including portents, 0 through 3",
+  "manor_tracks": {
+    "reveal": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "shift": [
+      0,
+      2,
+      4,
+      5
+    ],
+    "swap": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walls": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "wraith": [
+      0,
+      3,
+      6,
+      9
+    ],
+    "treasures": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "ritual_draw": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "grounds_description": "Clockwise from upper left. Coordinates A1 to G7, north at the top. Each listed region is separated from its neighbors by a hedge. Boundary walls prevent crossing except at the marked opening.",
+  "grounds": [
+    {
+      "id": "NW",
+      "adjacent": [
+        "A1",
+        "A2"
+      ],
+      "opening": "A2",
+      "spawn": 2
+    },
+    {
+      "id": "N-left",
+      "adjacent": [
+        "A1",
+        "B1"
+      ],
+      "opening": "B1",
+      "spawn": 3
+    },
+    {
+      "id": "N-middle",
+      "adjacent": [
+        "C1",
+        "D1",
+        "E1"
+      ],
+      "opening": null,
+      "spawn": null
+    },
+    {
+      "id": "N-right",
+      "adjacent": [
+        "F1",
+        "G1"
+      ],
+      "opening": "F1",
+      "spawn": 4
+    },
+    {
+      "id": "NE",
+      "adjacent": [
+        "G1",
+        "G2"
+      ],
+      "opening": "G2",
+      "spawn": 5
+    },
+    {
+      "id": "E-middle",
+      "adjacent": [
+        "G3",
+        "G4",
+        "G5"
+      ],
+      "opening": null,
+      "spawn": null
+    },
+    {
+      "id": "SE",
+      "adjacent": [
+        "G6",
+        "G7"
+      ],
+      "opening": "G6",
+      "spawn": 6
+    },
+    {
+      "id": "S-right",
+      "adjacent": [
+        "F7",
+        "G7"
+      ],
+      "opening": null,
+      "spawn": null
+    },
+    {
+      "id": "S-middle",
+      "adjacent": [
+        "C7",
+        "D7",
+        "E7"
+      ],
+      "opening": "D7",
+      "spawn": null
+    },
+    {
+      "id": "S-left",
+      "adjacent": [
+        "A7",
+        "B7"
+      ],
+      "opening": null,
+      "spawn": null
+    },
+    {
+      "id": "SW",
+      "adjacent": [
+        "A6",
+        "A7"
+      ],
+      "opening": "A6",
+      "spawn": 1
+    },
+    {
+      "id": "W-middle",
+      "adjacent": [
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "opening": null,
+      "spawn": null
+    }
+  ]
+}

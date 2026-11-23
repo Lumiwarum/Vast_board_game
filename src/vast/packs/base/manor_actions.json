@@ -1,0 +1,179 @@
+[
+  {
+    "group": "First turn",
+    "name": "Place Wraith",
+    "instruction": "Choose a tile without figures for the Wraith's initial position.",
+    "cost": "First turn only"
+  },
+  {
+    "group": "Assign Omens",
+    "name": "Assign Omen",
+    "instruction": "Fill the next empty box of a selected track. Allocate any number of available cubes before using powers.",
+    "cost": "1 unassigned Omen",
+    "choices": [
+      "Reveal Tiles",
+      "Shift 1 Tile",
+      "Swap 2 Tiles",
+      "Place Walls",
+      "Move Wraith",
+      "Place Treasures and Draw Rituals"
+    ]
+  },
+  {
+    "group": "Powers in order",
+    "name": "Reveal Tiles",
+    "instruction": "Select Dark tiles up to the track allowance. Orient each reveal, fill bordering open crypts and resolve its tile effect.",
+    "cost": "Reveal track with cubes"
+  },
+  {
+    "group": "Reveal effect",
+    "name": "Spooky",
+    "instruction": "When the Manor reveals a Poltergeist tile, choose whether to place its figure normally or on another empty Lit tile.",
+    "cost": "Poltergeist reveal",
+    "choices": [
+      "Revealed tile",
+      "Another empty Lit tile"
+    ]
+  },
+  {
+    "group": "Powers in order",
+    "name": "Shift 1 Tile",
+    "instruction": "Move a tile and its occupants within the track distance to a crypt touching a tile, or rotate in place. Clear edge markers, orient legally and fill new openings. A full map permits swapping instead.",
+    "cost": "Shift track with cubes",
+    "choices": [
+      "Shift",
+      "Rotate",
+      "Swap on full map"
+    ]
+  },
+  {
+    "group": "Powers in order",
+    "name": "Swap 2 Tiles",
+    "instruction": "Choose two tiles within the track distance. Exchange them with their occupants or rotate both. Clear edge markers, orient legally and fill new openings.",
+    "cost": "Swap track with cubes",
+    "choices": [
+      "Exchange tiles",
+      "Rotate tiles"
+    ]
+  },
+  {
+    "group": "Powers in order",
+    "name": "Place Walls",
+    "instruction": "Add force walls to open shared edges between tiles up to the track allowance.",
+    "cost": "Wall track with cubes"
+  },
+  {
+    "group": "Powers in order",
+    "name": "Move Wraith",
+    "instruction": "Move along tiles within the track allowance. The Wraith passes walls and ignores enemy tokens.",
+    "cost": "Wraith track with cubes"
+  },
+  {
+    "group": "Ritual",
+    "name": "Perform a Ritual",
+    "instruction": "Choose one card in hand. Trace its diagram from the Wraith across Lit tiles through open edges without other figures. Move the Wraith to the indicated endpoint, gain the printed Seals, place the poltergeist as shown and discard the card.",
+    "cost": "At most one ritual per turn"
+  },
+  {
+    "group": "Ritual",
+    "name": "Place Portent",
+    "instruction": "After completing a ritual showing a portent, fill the first box on the matching track with a permanent cube. Adjust other cubes on the draw track if needed.",
+    "cost": "Matching ritual icon"
+  },
+  {
+    "group": "Finish turn",
+    "name": "Place Treasures",
+    "instruction": "Place treasure on empty Dark tiles. With zero or one filled draw-track box place one treasure; with two or three boxes place two.",
+    "cost": "Treasure supply and eligible tiles"
+  },
+  {
+    "group": "Finish turn",
+    "name": "Draw Rituals",
+    "instruction": "Draw one ritual per filled draw-track box. Choose discards until at most five cards remain in hand.",
+    "cost": "After treasure placement"
+  },
+  {
+    "group": "Finish turn",
+    "name": "Return Omens",
+    "instruction": "Recover the temporary Omen cubes for the next turn. Permanent portents stay assigned.",
+    "cost": "Mandatory"
+  },
+{
+    "group": "Ritual cards",
+    "name": "1 Seal · N E S",
+    "instruction": "Reading the card upright, trace N E S from the Wraith. Move to the endpoint and place the poltergeist on tile 3, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "1 Seal · E E N",
+    "instruction": "Reading the card upright, trace E E N from the Wraith. Move to the endpoint and place the poltergeist on tile 3, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "1 Seal · S E E",
+    "instruction": "Reading the card upright, trace S E E from the Wraith. Move to the endpoint and place the poltergeist on tile 2, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "1 Seal · E E E",
+    "instruction": "Reading the card upright, trace E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 3, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "1 Seal · E N E",
+    "instruction": "Reading the card upright, trace E N E from the Wraith. Move to the endpoint and place the poltergeist on tile 3, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "3 Seals · E N E N E E",
+    "instruction": "Reading the card upright, trace E N E N E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 3 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "2 Seals · E E E E E",
+    "instruction": "Reading the card upright, trace E E E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 2 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "3 Seals · E E E E E E",
+    "instruction": "Reading the card upright, trace E E E E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 3 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "2 Seals · E S E E E",
+    "instruction": "Reading the card upright, trace E S E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 2 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "2 Seals · S E S E E",
+    "instruction": "Reading the card upright, trace S E S E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 2 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "1 Seal · W N W",
+    "instruction": "Reading the card upright, trace W N W from the Wraith. Move to the endpoint and place the poltergeist on tile 3, counting the start as tile 1. Gain 1 Seal and apply this card's matching portent.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "2 Seals · N N E E E",
+    "instruction": "Reading the card upright, trace N N E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 2 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  },
+  {
+    "group": "Ritual cards",
+    "name": "3 Seals · S E S E E E",
+    "instruction": "Reading the card upright, trace S E S E E E from the Wraith. Move to the endpoint and place the poltergeist on tile 4, counting the start as tile 1. Gain 3 Seals.",
+    "cost": "Matching ritual in hand; one ritual per turn"
+  }
+]
