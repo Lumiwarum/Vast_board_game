@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vast-rl"
+version = "0.1.0"
+description = "Local rules laboratory for Vast: The Mysterious Manor"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+vast = ["packs/*/*.json", "ui/*"]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+pythonpath = ["src"]
+testpaths = ["tests"]
+[tool.ruff]
+extend-exclude = [".devtools", "pytest-cache-files-*", "ui/node_modules"]
+line-length = 100
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true

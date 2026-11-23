@@ -1,0 +1,1 @@
+{"name":"vast-play-table","private":true,"scripts":{"build":"tsc -p ."},"devDependencies":{"typescript":"5.9.3"}}

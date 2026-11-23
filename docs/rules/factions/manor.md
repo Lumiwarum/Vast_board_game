@@ -1,0 +1,3 @@
+# Manor
+
+The Manor wins at 14 Seals. Omens and permanent portents enable map actions. The Wraith traces a matching ritual through eligible Lit tiles. The Manor's Spooky placement option belongs to its own reveal. The worked Paladin reveal places a poltergeist on its room. Future tests should distinguish who revealed the tile and whether an alternate placement is available. [Rulebook, p. 12–13](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333#page=12) [Rulebook, p. 7](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/TMM_Rulebook__Nov_6_2019.pdf?v=1594699333#page=7)

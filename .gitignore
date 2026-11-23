@@ -1,0 +1,13 @@
+.venv/
+.devtools/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+assets/private/
+dist/
+build/
+node_modules/
+
+pytest-cache-files-*/
