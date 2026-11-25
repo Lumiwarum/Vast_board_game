@@ -11,3 +11,7 @@ python tools/assets/extract_rulebook.py "path/to/TMM_Rulebook__Nov_6_2019.pdf"
 ```
 
 See [the visual asset inventory](../docs/asset_inventory.md) for file names, image dimensions and audit results.
+
+The local card UI uses original 2018 PnP PDFs from the supplied Drive folder. Favor PDF ID is 1SpvjlxkXnrJfI-t8MFCuAGwmoZIlRpt6 and treasure PDF ID is 1tDBnVrEEaIgdF0wr5QEXalxwOS4h8A9N. Save as assets/private/favor-cards.pdf and treasure-cards.pdf, then run python tools/assets/extract_card_art.py with PyMuPDF installed. It exports all nine favors and seven treasures plus card-art.json. These early printed card texts can differ from retail rules; the UI also displays the engine reference text.
+
+Skeleton gear PDF ID: 187nIuiQpYXbZ8rhKSpIMxM2qqgI_nmj-. Skeleton identity PDF ID: 1A2ia1TEt_JAHxHAZVRf-5wYj6YD-Sjyg. Spider powers PDF ID: 197dQrt270DEMRLXHiyVcA717mVChCqUu. Save as gear-cards.pdf, skeleton-cards.pdf and power-cards.pdf under assets/private. The extractor matches exact title lines, filters each sheet to its card family, and exports 39 base-game images total. Artwork includes early PnP wording; engine reference text remains visible.

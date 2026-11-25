@@ -4,6 +4,7 @@ from dataclasses import asdict
 
 from . import endgames, practice
 from .practice import Position, address
+from .tile_faces import assign_practice_faces, public_art
 
 
 def public_node(s: Position) -> dict:
@@ -51,10 +52,14 @@ def graph(role: str, victory: bool = False) -> dict:
         return index
 
     opening = rules.fixture(role)
+    assign_practice_faces(opening.tiles)
     visit(opening)
     return {
         "title": rules.TITLES[role],
         "brief": rules.BRIEFS[role],
         "states": states,
-        "rooms": {address(p): asdict(t) for p, t in opening.tiles.items()},
+        "rooms": {
+            address(p): {"face": t.face, "lit": t.lit, "walls": t.walls, **public_art(t)}
+            for p, t in opening.tiles.items()
+        },
     }

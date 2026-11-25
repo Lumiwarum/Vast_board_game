@@ -10,7 +10,7 @@ The browser opens ten independent practice positions. Each decision is generated
 | Manor | One wall allowance followed by up to three Wraith steps, including through force walls | A clear straight seven-room ritual, placement of the poltergeist, Wraith movement and fourteen Seals |
 | Warlock | Final magic cube, Sneak, Syphon, Summon Poltergeist or Conjure Treasure, including network growth | Choose a qualifying treasure or poltergeist to fill the last domination slot |
 
-The positions end at their stated decision boundary. Only a fulfilled victory condition declares a winner. Their compact maps and card hands are test fixtures. Regular tile draws from an unrestricted retail stack require verified copy-by-copy faces and walls. The print-and-play tile set is excluded. The automated suite checks every reachable node and edge of these positions, with independent rule assertions for costs, thresholds, targets, outcomes and invalid actions.
+The positions end at their stated decision boundary. Only a fulfilled victory condition declares a winner. Their compact maps and card hands are test fixtures. The user-selected TMM Tiles sheet supplies individual faces and wall masks. The regular stack contains 45 distinct copies. The sheet has five Armories, and retail setup uses four. Independent retail equivalence remains unverified. The automated suite checks every reachable node and edge of these positions, with independent rule assertions for costs, thresholds, targets, outcomes and invalid actions.
 
 ## Remaining base-game work
 

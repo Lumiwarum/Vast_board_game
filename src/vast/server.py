@@ -1,3 +1,4 @@
+from copy import deepcopy
 import argparse
 import json
 import mimetypes
@@ -5,31 +6,45 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .core.engine import Action, VastGame
+from .core.match import Match
+from .core.relay import RelayMatch
+from .core.tile_faces import CATALOG
 
 UI = Path(__file__).with_name("ui")
 ART = Path(__file__).resolve().parents[2] / "assets" / "private"
-ART_FILES = {
-    "paladin.png",
-    "tile-dark.png",
-    "tile-poltergeist.png",
-    "tile-entrance.png",
-    "enemy-poltergeist.png",
-    "armory.png",
-    "pit.png",
-    "header.jpg",
-    "board.png",
-    "tile-armory-dark.png",
-    "tile-starting-pit.png",
-    "skeletons.png",
-    "spider.png",
-    "manor.png",
-    "warlock.png",
-}
+
+ART_FILES = (
+    {f.id + ".png" for f in CATALOG}
+    | {f.back + ".png" for f in CATALOG}
+    | {
+        "paladin.png",
+        "tile-dark.png",
+        "tile-poltergeist.png",
+        "tile-entrance.png",
+        "enemy-poltergeist.png",
+        "armory.png",
+        "pit.png",
+        "header.jpg",
+        "board.png",
+        "tile-armory-dark.png",
+        "tile-starting-pit.png",
+        "skeletons.png",
+        "spider.png",
+        "manor.png",
+        "warlock.png",
+    }
+)
+
+
+ART_FILES.update(p.name for p in ART.glob("card-*.png"))
+ART_FILES.update(f"player-board-{role}.jpg" for role in ("paladin","skeletons","spider","manor","warlock","sorcerer","spiderlings"))
 
 
 class Table(HTTPServer):
-    def __init__(self, port: int):
+    def __init__(self, port: int, match_type=Match):
         super().__init__(("127.0.0.1", port), Handler)
+        self.match = match_type()
+        self.match_history = []
         self.game = VastGame()
         self.revision = 0
 
@@ -50,11 +65,19 @@ class Handler(BaseHTTPRequestHandler):
         obs["revision"] = self.server.revision
         self.reply(200, json.dumps(obs).encode(), "application/json")
 
+    def match_state(self):
+        state = self.server.match.observe()
+        state["canUndo"] = bool(self.server.match_history)
+        return state
+
     def do_GET(self) -> None:
+        if self.path == "/api/match":
+            self.reply(200, json.dumps(self.match_state()).encode(), "application/json")
+            return
         if self.path == "/api/table":
             self.state()
             return
-        static = {"/": UI / "index.html", "/app.js": UI / "app.js", "/style.css": UI / "style.css"}
+        static = {"/": UI / "match.html", "/practice": UI / "index.html", "/app.js": UI / "app.js", "/style.css": UI / "style.css"}
         static.update({"/assets/private/" + name: ART / name for name in ART_FILES})
         path = static.get(self.path)
         if path is None or not path.is_file():
@@ -65,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/action", "/api/reset"):
+        if self.path not in ("/api/action", "/api/reset", "/api/match/action", "/api/match/reset", "/api/match/undo"):
             self.send_error(404)
             return
         if self.headers.get_content_type() != "application/json":
@@ -76,6 +99,28 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 1024:
                 raise ValueError
             data = json.loads(self.rfile.read(length))
+            if self.path.startswith("/api/match/"):
+                match = self.server.match
+                if data["revision"] != match.revision:
+                    self.send_error(409, "Match changed")
+                    return
+                if self.path.endswith("/reset"):
+                    fresh = type(match)()
+                    fresh.revision = match.revision + 1
+                    self.server.match = fresh
+                    self.server.match_history.clear()
+                elif self.path.endswith("/undo"):
+                    if not self.server.match_history:
+                        raise ValueError("Nothing to undo")
+                    restored = self.server.match_history.pop()
+                    restored.revision = match.revision + 1
+                    self.server.match = restored
+                else:
+                    previous = deepcopy(match)
+                    match.act(data["role"], Action(**data["action"]))
+                    self.server.match_history.append(previous)
+                self.reply(200, json.dumps(self.match_state()).encode(), "application/json")
+                return
             if data["revision"] != self.server.revision:
                 self.send_error(409, "Table changed. Refresh.")
                 return
@@ -93,7 +138,12 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open-browser", action="store_true")
+    parser.add_argument("--prototype", action="store_true", help="Run the earlier live rules.")
     args = parser.parse_args()
-    with Table(args.port) as table:
+    with Table(args.port, Match if args.prototype else RelayMatch) as table:
         print(f"Vast playtest at http://127.0.0.1:{table.server_port}", flush=True)
+        if args.open_browser:
+            import webbrowser
+            webbrowser.open(f"http://127.0.0.1:{table.server_port}/")
         table.serve_forever()

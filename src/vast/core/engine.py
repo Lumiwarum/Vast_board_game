@@ -7,6 +7,7 @@ from dataclasses import asdict
 from vast.content import manifest
 
 from .state import EDGES, OPPOSITE, Action, Config, Event, Point, State, Tile, at
+from .tile_faces import BY_ID, CATALOG, public_art, rotated
 
 ENTRANCE = (3, 6)
 ENCOUNTER = (2, 6)
@@ -30,26 +31,32 @@ class VastGame:
     def reset(self) -> None:
         # Reserve the two example tiles before shuffling the residual physical supply.
         self.rng = random.Random(self.seed)
+        # Reserve the rug corridor and the three-wall treasure in the printed example.
+        rug, treasure = "sheet-5-14", "sheet-5-02"
         self.stack = [
-            face
-            for face, n in (
-                ("Poltergeist", 8),
-                ("Treasure", 5),
-                ("Shrine", 6),
-                ("Blood", 12),
-                ("Pit", 12),
-            )
-            for _ in range(n)
+            f.id
+            for f in CATALOG
+            if f.face not in ("Armory", "Starting pit") and f.id not in (rug, treasure)
         ]
         self.rng.shuffle(self.stack)
-        tiles = {ENTRANCE: Tile("Entrance", True, "N"), (3, 3): Tile("Starting pit", True)}
-        tiles.update({p: Tile("Armory", False) for p in ARMORIES})
+        tiles = {
+            ENTRANCE: Tile("Entrance", True, "N"),
+            (3, 3): Tile("Starting pit", True, tile_id="sheet-1-01"),
+        }
+        armories = self.rng.sample([f.id for f in CATALOG if f.face == "Armory"], len(ARMORIES))
+        tiles.update(
+            {p: Tile("Armory", False, tile_id=i) for p, i in zip(ARMORIES, armories, strict=True)}
+        )
         for p in ((3, 2), (2, 3), (4, 3), (3, 4), (4, 6)):
-            tiles[p] = Tile(self.stack.pop(), False)
-        tiles[ENCOUNTER] = Tile("Poltergeist", False)
-        self.stack.append("Treasure")
+            tiles[p] = self.dark_draw()
+        tiles[ENCOUNTER] = Tile("Poltergeist", False, tile_id=rug)
+        self.stack.append(treasure)
         self.state = State(self.seed, tiles, ENTRANCE)
         self.state.events.append(Event("setup", "The Paladin enters the manor."))
+
+    def dark_draw(self) -> Tile:
+        face = BY_ID[self.stack.pop()]
+        return Tile(face.face, False, tile_id=face.id)
 
     @property
     def current_decision_owner(self) -> str | None:
@@ -82,12 +89,16 @@ class VastGame:
             s.position = ENCOUNTER
             s.cubes -= 1
             s.tiles[ENCOUNTER].lit = True
+            s.tiles[ENCOUNTER].art_rotation = 90
+            s.tiles[ENCOUNTER].walls = rotated(BY_ID["sheet-5-14"].walls, 90)
             s.phase = "orient"
             event = Event("reveal", "A Poltergeist room! Choose its orientation.")
         elif action.type == "orient":
             room = s.tiles[ENCOUNTER]
             room.rotation = int(action.value)
-            room.walls = "NS"
+            room.art_rotation = (90 + room.rotation) % 360
+            assert room.tile_id is not None
+            room.walls = rotated(BY_ID[room.tile_id].walls, room.art_rotation)
             for edge in EDGES:
                 x, y = point = at(ENCOUNTER, edge)
                 if (
@@ -97,7 +108,7 @@ class VastGame:
                     and 0 <= y < 7
                     and self.stack
                 ):
-                    s.tiles[point] = Tile(self.stack.pop(), False)
+                    s.tiles[point] = self.dark_draw()
             s.grit += 2
             s.ghost = True
             s.phase = "combat"
@@ -150,6 +161,7 @@ class VastGame:
                     "face": t.face if t.lit else ("Armory" if (x, y) in ARMORIES else "Dark"),
                     "walls": t.walls,
                     "rotation": t.rotation,
+                    **public_art(t),
                 }
                 for (x, y), t in sorted(s.tiles.items())
             ],

@@ -37,12 +37,12 @@ function drawBoard() {
             if (t) {
                 const faces = { 'Entrance': 'tile-entrance.png', 'Poltergeist': 'tile-poltergeist.png',
                     'Dark': 'tile-dark.png', 'Armory': 'tile-armory-dark.png', 'Starting pit': 'tile-starting-pit.png' };
-                const file = faces[name];
+                const file = t.art ?? faces[name];
                 const face = document.createElement('div');
                 face.className = 'face ' + (t.lit ? 'lit' : 'dark');
                 if (file)
                     face.style.backgroundImage = 'url(' + art + file + ')';
-                face.style.transform = 'rotate(' + t.rotation + 'deg)';
+                face.style.transform = 'rotate(' + (t.art_rotation ?? t.rotation) + 'deg)';
                 el.append(face);
                 if (name === 'Armory' || name === 'Starting pit') {
                     const symbol = document.createElement('span');
@@ -249,13 +249,15 @@ function drawPracticeBoard() {
         if (room) {
             const face = document.createElement('span');
             face.className = 'face ' + (room.lit ? 'lit' : 'dark');
-            const file = practiceArt[room.face];
-            if (file)
-                face.style.backgroundImage = 'url(' + art + file + ')';
-            else
-                face.textContent = room.face;
-            for (const d of room.walls)
-                face.classList.add('wall' + d);
+            const file = room.art ?? practiceArt[room.face];
+            face.textContent = room.face;
+            if (file) {
+                const illustration = document.createElement('span');
+                illustration.className = 'room-art';
+                illustration.style.backgroundImage = 'url(' + art + file + ')';
+                illustration.style.transform = 'rotate(' + room.art_rotation + 'deg)';
+                face.append(illustration);
+            }
             for (const [a, z] of n.walls)
                 if (a === space || z === space) {
                     const other = a === space ? z : a;
@@ -281,6 +283,35 @@ function drawPracticeBoard() {
     $('fBoard').replaceChildren(...board);
     $('spaceContents').textContent = inspected ? cellDescription(inspected) : 'Select a space to inspect its room, figures, and markers.';
 }
+const printedSlots = {
+    paladin: [['Prepare', 5, 26, 28, 6], ['Sprint', 5, 35, 28, 7], ['Crusade', 5, 46, 28, 7]],
+    skeletons: [['Ranged Strike', 1, 36, 23, 21], ['Arm', 25, 36, 15, 21], ['Breach', 41, 36, 17, 21], ['Loot', 79, 36, 20, 21]],
+    spider: [['Feed', 8, 25, 45, 5], ['Scare', 8, 30, 45, 6], ['Move', 4, 41, 55, 9]],
+    manor: [['Place force wall', 34, 36, 44, 9], ['Move Wraith', 34, 44, 44, 9], ['Perform ritual', 28, 56, 56, 7]],
+    warlock: [['Syphon', 4, 57, 30, 8], ['Sneak', 38, 57, 30, 8], ['Summon Poltergeist', 4, 72, 30, 8], ['Conjure Treasure', 38, 72, 30, 8], ['Dominate', 61, 14, 16, 15]]
+};
+function boardUrl(role) { return art + 'player-board-' + role + '.jpg'; }
+function renderPlayerBoard(types) {
+    const sheet = $('playerSheet');
+    $('boardEdition').textContent = activeFaction === 'manor' ? 'Retail objective: 14 Seals. The kit board shows an earlier target.' : activeFaction === 'warlock' ? 'Retail Warlock rule: once you place a dominated figure or treasure in the 6+ slot, Skittish removes only 1 Curse from your board.' : '';
+    sheet.alt = nameOf(activeFaction) + ' printed player board';
+    sheet.src = boardUrl(activeFaction);
+    $('printedChoices').replaceChildren(...printedSlots[activeFaction].filter(([name]) => types.includes(name)).map(([name, x, y, w, h]) => {
+        const b = button('', () => { select('fAction').value = name; fillChoices(); (select('fChoice').parentElement.hidden ? $('fCommit') : select('fChoice')).focus(); }, 'printedSlot');
+        b.title = name;
+        b.setAttribute('aria-label', name);
+        Object.assign(b.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' });
+        return b;
+    }));
+}
+$('boardZoom').onclick = () => {
+    select('formSheet').value = 'spider';
+    $('formPreview').hidden = activeFaction !== 'spider';
+    $('enlargedSheet').src = boardUrl(activeFaction);
+    $('sheetDialog').showModal();
+};
+select('formSheet').onchange = () => { $('enlargedSheet').src = boardUrl(select('formSheet').value); };
+$('closeSheet').onclick = () => $('sheetDialog').close();
 function renderPractice() {
     const p = currentPractice(), n = currentNode(), history = practiceLogs[logId()];
     $('positionTitle').textContent = p.title;
@@ -306,6 +337,7 @@ function renderPractice() {
     $('fHand').textContent = n.hand.length ? 'Your hand · ' + n.hand.join(', ') : '';
     const types = [...new Set(n.actions.map(a => a.type))];
     select('fAction').replaceChildren(...types.map(t => new Option(t, t)));
+    renderPlayerBoard(types);
     $('actionLabel').hidden = !types.length;
     $('fCommit').textContent = types.length ? 'Apply action' : 'Replay position';
     $('fUndo').disabled = !history.length;

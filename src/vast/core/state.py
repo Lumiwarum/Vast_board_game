@@ -23,6 +23,8 @@ class Tile:
     lit: bool
     walls: str = ""
     rotation: int = 0
+    tile_id: str | None = None
+    art_rotation: int = 0
 
 
 @dataclass(frozen=True)

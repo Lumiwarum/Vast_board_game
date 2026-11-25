@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vast | Local match</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;background:#f4f1ea;color:#22231e;margin:auto;max-width:1120px;padding:1.3rem}header,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}header{justify-content:space-between;border-bottom:1px solid #ada797}button,select{font:inherit;padding:.55rem}button{cursor:pointer}button.primary{background:#314c39;color:white;border:0;border-radius:3px}main{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:1rem}section{background:#fff;padding:1rem;border-radius:4px}h1,h2,h3{margin:.5em 0}#board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cell{background:#e8e4d8;min-height:56px;font-size:.76rem;padding:4px;overflow-wrap:anywhere}.empty{background:#f6f5ef}.unit{font-weight:700;display:block;color:#294b37}small{display:block}aside>*{margin-bottom:1rem}label{display:block;margin:.6rem 0}select{max-width:100%}[hidden]{display:none!important}@media(max-width:750px){main{grid-template-columns:1fr}}
+
+#sheet{width:100%;display:block}#sheetFrame{position:relative}#slots button{position:absolute;background:#ffe99430;border:2px solid #ffcc45;border-radius:4px;padding:0}#slots button:hover,#slots button[aria-pressed=true]{background:#ffce4380}#zoom img{max-width:90vw;max-height:78vh;display:block}#zoom{border:0}#board{gap:4px}.cell{position:relative;text-align:left;border:1px solid #c8c2b5;color:inherit;border-radius:4px;aspect-ratio:1;min-height:0;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end}.cell:disabled{cursor:default;opacity:1}.cell.legal{border:3px solid #00815a;box-shadow:inset 0 0 0 2px white;background-color:#d7efda;cursor:pointer}.cell.legal:after{content:'+';position:absolute;right:1px;top:1px;border-radius:2px;background:#006447;color:white;font:bold 13px system-ui;padding:0 3px}.cell.legal:hover,.cell.legal:focus-visible{outline:3px solid #222;z-index:1}.cell span,.cell small:not(:empty){background:#fffdf2e8}.cell .unit:empty{display:none}.cell.empty:disabled{color:#797568}.pick{display:inline-block;margin:2px;padding:.35rem .55rem;border:1px solid #aaa;border-radius:4px;background:white}.pick[aria-pressed=true]{background:#314c39;color:white}.unit,.cell small{line-height:1.15}#mapHint{min-height:1.4em}#boardTitle{margin-bottom:0}#sheetTitle{text-transform:capitalize}@media(max-width:600px){.cell{aspect-ratio:auto;min-height:58px;font-size:.66rem;padding:2px}}
+#preview{display:flex;gap:.65rem;flex-wrap:wrap;margin:.5rem 0}#preview button{background:#fff;border:2px solid #aaa;border-radius:4px}#preview button[aria-pressed=true]{border-color:#006447;outline:2px solid #006447}#preview img{width:clamp(60px,8vw,100px);display:block;margin:.25rem auto}#preview:empty{display:none}
+#manorMap{position:relative;aspect-ratio:1;background:#302e40 url(/assets/private/board.png) center/cover}#board{position:absolute;inset:11.1%;grid-template-rows:repeat(7,minmax(0,1fr));gap:1px}#board .cell{aspect-ratio:auto;min-width:0;min-height:0;overflow:hidden;border-radius:0}#board .empty{background:transparent;border-color:transparent}#board .empty>span:first-child{background:transparent;color:white;text-shadow:0 1px 2px black}#board .empty.legal{border-color:#29e09a}#grounds button{position:absolute;transform:translate(-50%,-50%);background:#fcf4dcde;color:#271d19;border:0;padding:1px;font-size:clamp(8px,.95vw,13px);max-width:14%;line-height:1.05}#grounds button.side{max-width:11%}#grounds button.legal{background:#b8ffda;outline:3px solid #00815a}#grounds button:disabled{opacity:1;cursor:default}#march{font-size:.9em}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:1rem}#cards article{padding:.75rem;border:1px solid #b8a783;border-radius:6px;background:#fff9e9}#cards h3{font-size:1rem}#cards p{font-size:.9rem;margin:.3rem 0}#cards button{margin-top:.5rem}
+#cardShelf{grid-column:1/-1}#cards{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem}#cards article{flex:0 0 200px;width:200px}#cards article.skeletonCard{flex-basis:150px;width:150px}#cards article img{height:245px;object-fit:contain}#cards article.skeletonCard img{height:173px}#selection{width:min(850px,94vw);max-height:88vh;overflow:auto;border:1px solid #aaa;border-radius:8px}dialog::backdrop{background:#15192199}#selectionOptions{display:flex;flex-wrap:wrap;gap:1rem}#selectionOptions article{width:180px;padding:.6rem;background:#fff9e9;border:1px solid #c3b899;border-radius:4px}#selectionOptions img{width:100%;height:220px;object-fit:contain}#selectionOptions button{display:block;width:100%;margin-top:.5rem}
+#marchOrder{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:.6rem;width:100%;overflow:auto}#marchOrder .marchSeat{min-width:150px;padding:.5rem;border:1px solid #c4bca9;border-radius:5px;background:#f5f2e9}#marchOrder .marchSeat.active{outline:3px solid #26704e}#marchOrder article{width:150px;max-width:100%;padding:.4rem;margin:.5rem auto}#marchOrder .facedown{height:210px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#353840,#353840 8px,#414650 8px,#414650 16px);color:white;border-radius:5px}#storedGear{width:100%;display:flex;gap:.7rem;flex-wrap:wrap}#storedGear h3{width:100%}
+</style>
+<header><h1>Vast <small style="font-size:.55em">The Mysterious Manor</small></h1><div class="controls"><a href="/practice">Practice positions</a><button id="undo" disabled>Undo</button><button id="reset">New match</button></div></header>
+<p>Five-player prototype. Choose an action, resolve its highlighted choices, and keep playing until you select End turn.</p>
+<small id="build"></small><h2 id="turn"></h2><p id="status" role="status"></p>
+<section id="cover" hidden><button class="primary" id="begin">Begin my turn</button></section>
+<main id="table" hidden><section><h3 id="boardTitle">Manor</h3><p id="mapHint" aria-live="polite"></p><div id="preview"></div><div id="manorMap"><div id="board"></div><div id="grounds"></div></div><p id="walls"></p></section><aside>
+<section><h3 id="sheetTitle"></h3><div id="sheetFrame"><img id="sheet" alt=""><div id="slots"></div></div><button id="enlarge">Enlarge board</button><h3 id="phase"></h3><p id="goal"></p><p id="stats"></p><p id="hand"></p><div id="march"></div><div id="choices"><div id="action" aria-label="Faction actions"></div><div id="directChoices"></div><label id="targetLabel" hidden>Choice <select id="target"></select></label><div class="controls"><button class="primary" id="apply" hidden>Apply</button><div id="finishActions"></div><button id="end">End turn</button></div></div></section>
+<section><h3>Recent actions</h3><ol id="history"></ol></section></aside><section id="cardShelf"><h2>Cards</h2><div id="cards" aria-label="Current cards"></div></section></main>
+<dialog id="selection"><h2 id="selectionTitle"></h2><div id="selectionOptions"></div><button id="closeSelection">Back</button></dialog><dialog id="zoom"><button id="closeZoom">Close</button><img id="fullSheet" alt="Enlarged faction board"></dialog>
+<script type="module">
+const el=id=>document.getElementById(id);
+let state,busy=false;
+const printedSlots = {
+  paladin:[['Prepare',5,26,28,6],['Sprint',5,35,28,7],['Crusade',5,46,28,7]],
+  skeletons:[['Ranged Strike',1,36,23,21],['Arm',25,36,15,21],['Breach',41,36,17,21],['Loot',79,36,20,21]],
+  spider:[['Feed',8,25,45,5],['Scare',8,30,45,6],['Move',4,41,55,9]],
+  manor:[['Place force wall',34,36,44,9],['Move Wraith',34,44,44,9],['Perform ritual',28,56,56,7]],
+  warlock:[['Syphon',4,57,30,8],['Sneak',38,57,30,8],['Summon Poltergeist',4,72,30,8],['Conjure Treasure',38,72,30,8],['Dominate',61,14,16,15]]
+};
+const roomArt={Pit:'sheet-1-07.png',Entrance:'tile-entrance.png',Shrine:'sheet-7-01.png',Dark:'sheet-back-dark.png'};
+let selected='',wallStart='';
+function markedCell(key,values){
+ const direct=values.find(a=>a.value===key);
+ if(direct)return ()=>send(direct.type,direct.value);
+ const edges=values.filter(a=>/^[A-G][1-7]-[A-G][1-7]$/.test(a.value));
+ if(wallStart){
+   const edge=edges.find(a=>a.value.split('-').includes(wallStart)&&a.value.split('-').includes(key)&&key!==wallStart);
+   if(edge)return ()=>send(edge.type,edge.value);
+   if(key===wallStart)return ()=>{wallStart='';targets()};
+ }else if(edges.some(a=>a.value.split('-').includes(key))){
+   return ()=>{wallStart=key;targets()};
+ }
+}
+function chooseInWindow(name,values){
+ const dialog=el('selection');
+ el('selectionTitle').textContent=name==='Exchange favor'?'Choose a favor to discard':name;
+ el('selectionOptions').replaceChildren(...values.map(a=>{
+   const panel=document.createElement('article'),title=document.createElement('h3');
+   title.textContent=a.value||a.type;panel.append(title);
+   if(state.cardArt?.[a.value]){
+     const img=document.createElement('img');img.src='/assets/private/'+state.cardArt[a.value];img.alt=a.value;panel.append(img);
+   }
+   const card=state.offeredCards?.[a.value]||state.paladinCards?.cards?.[a.value]||state.march?.cards?.[a.value];
+   if(card){const text=document.createElement('p');text.textContent=card.instruction;panel.append(text)}
+   const b=document.createElement('button');b.textContent=name==='Exchange favor'?'Discard '+a.value:a.type;
+   b.onclick=()=>{dialog.close();send(a.type,a.value)};panel.append(b);return panel;
+ }));
+ if(!dialog.open)dialog.showModal();
+}
+function activateAction(name){
+ const values=state.actions.filter(a=>a.type===name);
+ if(values.length===1&&!values[0].value){send(name);return}
+ const onMap=values.some(a=>state.grounds?.some(g=>g.id===a.value)||/^[A-G][1-7](-[A-G][1-7])?$/.test(a.value));
+ if(!onMap&&name!==state.orientation?.action){chooseInWindow(name,values);return}
+ selectAction(name);
+}
+function selectAction(name){
+ selected=name;wallStart='';targets();
+}
+function targets(){
+ const s=state;
+ const values=s.actions.filter(a=>a.type===selected);
+ const onMap=values.some(a=>s.grounds?.some(g=>g.id===a.value)||/^[A-G][1-7](-[A-G][1-7])?$/.test(a.value));
+ el('target').replaceChildren(...(onMap?[]:values.map(a=>new Option(selected===s.orientation?.action&&s.orientation?s.orientation.face+' / '+a.value+' degrees / walls '+(s.orientation.walls[a.value]||'none'):a.value,a.value))));
+ el('preview').replaceChildren();
+ if(s.orientation){
+   const tile=[...el('board').children].find(cell=>cell.dataset.key===s.orientation.space)?.querySelector('i');
+   if(tile)tile.style.transform='rotate('+Object.keys(s.orientation.walls)[0]+'deg)';
+   for(const [angle,walls] of Object.entries(s.orientation.walls)){
+     const b=document.createElement('button'),img=document.createElement('img');
+     img.src='/assets/private/'+s.orientation.art;img.alt=s.orientation.face+' at '+angle+' degrees';
+     img.style.transform='rotate('+angle+'deg)';
+     b.append(img,angle+'? ? '+(walls||'open'));
+     b.setAttribute('aria-pressed',String(selected===s.orientation?.action&&el('target').value===angle));
+     b.onclick=()=>send(s.orientation.action,angle);
+     b.dataset.angle=angle;el('preview').append(b);
+   }
+ }
+ el('targetLabel').hidden=onMap||selected===s.orientation?.action||!values.some(a=>a.value);
+ el('apply').hidden=true;
+ el('targetLabel').hidden=true;
+ el('directChoices').replaceChildren();
+ if(!onMap&&selected!==s.orientation?.action){
+   for(const action of values){
+     const b=document.createElement('button');b.className='pick';
+     const location=['Choose Spiderling','Ranged Strike'].includes(selected)?s.figures[action.value]:null;
+     b.textContent=location?action.value+' at '+location:action.value||action.type;
+     b.onclick=()=>send(action.type,action.value);
+     el('directChoices').append(b);
+   }
+ }
+ el('mapHint').textContent=onMap?(selected==='Place force wall'?(wallStart?'Choose the neighboring tile. Select '+wallStart+' again to cancel.':'Choose either tile bordering the wall.'):'Choose a highlighted tile for '+selected+'.'):'';
+ for(const button of document.querySelectorAll('[data-action]'))button.setAttribute('aria-pressed',String(button.dataset.action===selected));
+ for(const cell of [...el('board').children,...el('grounds').children]){
+   const activate=markedCell(cell.dataset.key,values);
+   cell.disabled=!activate;cell.classList.toggle('legal',Boolean(activate));cell.onclick=activate||null;
+ }
+}
+function render(){
+ const s=state;
+ el('build').textContent=s.build||'';
+ if(s.mode!=='prototype'){el('status').textContent='This server is running the older endgame. Use Start Game.cmd in the game folder to open the round-one prototype.';el('begin').disabled=true;return}
+ wallStart='';
+ el('undo').disabled=!s.canUndo;
+ el('turn').textContent=s.winner?s.winner.toUpperCase()+' wins':('Round '+s.round+' / '+(s.covered?'Pass the laptop to ':'')+s.role.toUpperCase());
+ el('cover').hidden=!s.covered;el('table').hidden=s.covered;
+ if(s.covered){el('cards').replaceChildren();selected='';el('directChoices').replaceChildren();el('finishActions').replaceChildren();el('grounds').replaceChildren();el('march').replaceChildren();el('slots').replaceChildren();el('preview').replaceChildren();el('board').replaceChildren();el('history').replaceChildren();el('stats').textContent=el('hand').textContent='';el('action').replaceChildren();el('target').replaceChildren();return}
+ const sheetRole=s.role==='spider'?(s.figures.Sorcerer?'sorcerer':s.figures['Giant Spider']?'spider':'spiderlings'):s.role;
+ el('sheetTitle').textContent=s.role+' player board';
+ el('sheet').src='/assets/private/player-board-'+sheetRole+'.jpg';
+ el('sheet').alt=el('sheetTitle').textContent;
+ el('goal').textContent=s.objective??{
+ paladin:'Defeat five Spiderlings by hitting the Spider during Crusades. Use Prepare and Fury to raise attack strength.',
+ skeletons:'Activate each Skeleton in March Order. Move onto an Armory and choose Arm to draw gear.',
+ spider:'Reach 12 Terror and escape south from D7 as the Giant Spider with movement remaining.',
+ manor:'Reach 14 Seals. The prototype ritual needs six clear steps in a straight line from the Wraith.',
+ warlock:'Fill all five slots. Syphon near figures and end your turn to distribute curses among connected treasures and poltergeists.'
+ }[s.role];
+ if(s.orientation)el('goal').textContent=s.orientation.face+' at '+s.orientation.space+'. Click a facing to orient the room.';
+ if(s.combat)el('goal').textContent='Strength '+s.combat.strength+' / '+Object.entries(s.combat.defenses).map(([n,d])=>n+' (Defense '+d+')').join(', ')+(s.combat.selected?' / Attacking '+s.combat.selected:'');
+ if(s.phase==='skittish')el('goal').textContent='Choose a highlighted space to flee before the Crusade continues.';
+ if(s.phase==='offer treasure')el('goal').textContent='Choose one of the drawn treasures to offer the Paladin.';
+ if(s.phase==='place spiderlings')el('goal').textContent='Place each surviving Spiderling adjacent to the last placement.';
+ if(s.phase==='merge spiderlings')el('goal').textContent='Choose which Spiderling’s tile will hold the '+s.spiderTransformation+'.';
+ el('phase').textContent=({choose:'Choose an action',done:'Actions complete - end your turn',orient:'Choose the room rotation',march:'Move Shooty',terror:'Gain Terror',dominate:'Domination',wraith:'Move the Wraith'})[s.phase]||s.phase;
+ el('stats').textContent=Object.entries(s.stats).map(([k,v])=>k+' '+v).join(' / ');
+ el('hand').textContent=s.hand.length?'Hand: '+s.hand.join(', '):'';
+ el('board').replaceChildren();
+ for(let row=1;row<=7;row++)for(const col of 'ABCDEFG'){
+ const key=col+row, cell=document.createElement('button');cell.type='button';cell.dataset.key=key;cell.className='cell'+(s.rooms[key]?'':' empty');
+ const label=document.createElement('span');label.textContent=key+' '+(s.orientation?.space===key?s.orientation.face:(s.rooms[key]||''));cell.append(label);
+ const art=s.orientation?.space===key?{art:s.orientation.art,art_rotation:Number(Object.keys(s.orientation.walls)[0])}:s.tileArt?.[key];
+ if(art){const face=document.createElement('i');Object.assign(face.style,{position:'absolute',inset:'0',zIndex:'-1',background:'center/cover url(/assets/private/'+art.art+')',transform:'rotate('+art.art_rotation+'deg)'});cell.style.isolation='isolate';cell.append(face)}
+ const units=document.createElement('span');units.className='unit';units.textContent=Object.keys(s.figures).filter(f=>s.figures[f]===key).join(', ');cell.append(units);
+ const markers=document.createElement('small');markers.textContent=Object.entries(s.markers[key]||{}).map(([k,v])=>v+' '+k).join(', ');cell.append(markers);
+ if(s.relays&&key in s.relays){
+   const relay=document.createElement('small');relay.textContent=['Relay',...s.relays[key]].join(' / ');cell.append(relay);
+ }
+ el('board').append(cell)}
+ const positions=[[5,18],[22,5],[50,5],[78,5],[95,18],[95,50],[95,82],[78,95],[50,95],[22,95],[5,82],[5,50]];
+ el('grounds').replaceChildren(...(s.grounds||[]).map((g,i)=>{
+   const b=document.createElement('button'),[x,y]=positions[i];
+   b.dataset.key=g.id;b.style.left=x+'%';b.style.top=y+'%';b.classList.toggle('side',x===5||x===95);
+   const units=Object.keys(s.figures).filter(n=>s.figures[n]===g.id);
+   b.textContent=[g.spawn?'Spawn '+g.spawn:g.id,...units].join(' ');b.title=g.id+(g.opening?' / gate '+g.opening:'');return b;
+ }));
+ el('march').replaceChildren();
+ el('cards').replaceChildren();
+ function showCard(name,card,label,destination=el("cards")){
+   const panel=document.createElement('article'),title=document.createElement('h3'),body=document.createElement('p'),tag=document.createElement('small');
+   tag.textContent=label;title.textContent=name;body.textContent=card.instruction;
+   panel.classList.toggle('skeletonCard',['Shooty','Casty','Stabby','Slashy','Screamy'].includes(name)||Boolean(s.march?.cards?.[name]));
+   panel.append(tag,title);
+   if(s.cardArt?.[name]){
+     const image=document.createElement('img');image.src='/assets/private/'+s.cardArt[name];image.alt=name;
+     image.style.width='100%';image.style.cursor='zoom-in';
+     image.onclick=()=>{el('fullSheet').src=image.src;el('zoom').showModal()};
+     panel.append(image);
+   }
+   panel.append(body);
+   for(const a of s.actions.filter(a=>a.value===name&&['Offer treasure','Keep treasure','Box for 5 Grit','Keep favor','Play card','Cast Eyes','Cast Fangs','Cast Webs','Scare'].includes(a.type))){
+     const button=document.createElement('button');button.textContent=a.type;button.onclick=()=>chooseInWindow(a.type,s.actions.filter(choice=>choice.type===a.type));panel.append(button);
+   }
+   destination.append(panel);
+ }
+ for(const [name,card] of Object.entries(s.offeredCards||{}))showCard(name,card,'Drawn card');
+ if(s.paladinCards){
+   const c=s.paladinCards;
+   for(const [name,card] of Object.entries(c.cards))showCard(name,card,c.played.includes(name)?'In play':'In hand');
+ }
+ if(s.spiderHand){
+   for(const [name,count] of Object.entries(s.spiderHand))showCard(name,{instruction:'Choose a legal spell effect below. Casting spends one card.'},'In hand: '+count);
+ }
+ if(s.march){
+   const m=s.march,order=document.createElement('div');order.id='marchOrder';
+   el('cards').append(order);
+   const assigned=new Set();
+   for(const [i,name] of m.order.entries()){
+     const column=document.createElement('div');column.className='marchSeat';
+     column.classList.toggle('active',name===m.active);
+     const heading=document.createElement('h3');heading.textContent='March '+(i+1);column.append(heading);
+     order.append(column);
+     if(name==='Facedown'){
+       const back=document.createElement('div');back.className='facedown';back.textContent='Unrevealed Skeleton';column.append(back);continue;
+     }
+     showCard(name,m.abilities[name]||{instruction:'Ability available during activation.'},name===m.active?'Active Skeleton':'Revealed Skeleton',column);
+     const gear=Object.entries(m.cards).filter(([n])=>m.gearOwners[n]===name&&m.equipped.includes(n));
+     if(!gear.length){const empty=document.createElement('small');empty.textContent='No equipped gear';column.append(empty)}
+     for(const [n,card] of gear){assigned.add(n);showCard(n,card,'Equipped gear',column)}
+   }
+   const stored=document.createElement('div');stored.id='storedGear';
+   const title=document.createElement('h3');title.textContent='Gear inventory';stored.append(title);
+   for(const [name,card] of Object.entries(m.cards)){
+     if(assigned.has(name))continue;
+     const owner=m.gearOwners[name];
+     const label=m.equipped.includes(name)?'Stored for '+owner+' / Skeleton unrevealed':'Stored gear / For '+owner;
+     showCard(name,card,label,stored);
+   }
+   if(stored.children.length>1)el('cards').append(stored);
+   const p=document.createElement('p');p.textContent='Gear deck: '+m.deck;el('march').append(p);
+   if(m.active)el('phase').textContent=(m.command?m.command+' (commanded by '+m.active+')':m.active)+' / '+s.phase;
+ }
+ el('walls').textContent='Force walls: '+(s.walls.map(pair=>pair.join('-')).join(', ')||'none');
+ el('history').replaceChildren(...s.history.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
+ const finishing=s.actions.filter(a=>a.type!=='End turn'&&/^(Finish |Pass |Continue to |End actions)/.test(a.type));
+ el('finishActions').replaceChildren(...finishing.map(a=>{
+   const b=document.createElement('button');b.textContent=a.type;
+   b.onclick=()=>send(a.type,a.value);return b;
+ }));
+ const names=[...new Set(s.actions.map(a=>a.type))].filter(n=>n!=='End turn'&&!finishing.some(a=>a.type===n));
+ el('action').replaceChildren(...names.map(name=>{
+   const b=document.createElement('button');b.className='pick';b.textContent=name;b.dataset.action=name;
+   b.onclick=()=>activateAction(name);return b;
+ }));
+ const slots=sheetRole==='spiderlings'?[]:printedSlots[s.role];
+ el('slots').replaceChildren(...slots.filter(([name])=>names.includes(name)).map(([name,x,y,w,h])=>{
+   const b=document.createElement('button');b.dataset.action=name;b.title=name;b.setAttribute('aria-label',name);
+   Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=()=>activateAction(name);return b;
+ }));
+ selectAction(names.includes('Resolve encounter')?'Resolve encounter':names.includes('Choose opponent')?'Choose opponent':s.orientation?s.orientation.action:names.includes(selected)?selected:(names.find(n=>['Crusade','Move','Move Wraith','Sneak','Dominate','Place force wall'].includes(n))||names[0]||''));
+ el('choices').hidden=Boolean(s.winner);el('apply').disabled=!names.length;
+ el('end').disabled=!s.actions.some(a=>a.type==='End turn');
+ if(el('selection').open)el('selection').close();
+ const decision=['Offer treasure','Keep favor','Keep treasure','Choose opponent'];
+ const mandatory=decision.find(name=>s.actions.some(a=>a.type===name));
+ if(mandatory){
+   const values=s.actions.filter(a=>a.type===mandatory||(mandatory==='Keep treasure'&&a.type==='Box for 5 Grit'));
+   chooseInWindow(mandatory,values);
+ }
+
+}
+async function load(){const r=await fetch('/api/match');if(!r.ok)throw Error('Cannot open match');state=await r.json();render()}
+async function send(type,value='',reset=false){
+ if(busy)return;busy=true;el('status').textContent='';
+ try{const r=await fetch('/api/match/'+(reset?'reset':'action'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision,role:state.role,action:{type,value}})});
+ if(!r.ok){await load();throw Error('The action could not be applied. Review the current turn.')}state=await r.json();render()}
+ catch(e){el('status').textContent=e.message}finally{busy=false}}
+el('undo').onclick=async()=>{
+ if(busy)return;busy=true;
+ try{
+   const r=await fetch('/api/match/undo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision})});
+   if(!r.ok)throw Error('Unable to undo. Refresh the match.');
+   state=await r.json();render();
+ }catch(e){el('status').textContent=e.message}finally{busy=false}
+};
+el('begin').onclick=()=>send('Begin turn');el('end').onclick=()=>send('End turn');el('apply').onclick=()=>send(selected,el('target').value);
+el('enlarge').onclick=()=>{el('fullSheet').src=el('sheet').src;el('zoom').showModal()};
+el('closeSelection').onclick=()=>el('selection').close();
+el('closeZoom').onclick=()=>el('zoom').close();
+el('reset').onclick=()=>{if(state&&confirm('Replace this match and start again?'))send('','',true)};
+load().catch(e=>el('status').textContent=e.message);
+</script></html>

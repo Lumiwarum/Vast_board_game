@@ -26,7 +26,7 @@ RITUAL_CARD = "3 Seals · E E E E E E"
 
 
 def fixture(role: str) -> Position:
-    rooms = {(x, 3): Tile("Pit", True) for x in range(7)}
+    rooms = {(x, 3): Tile("Starting pit" if x==3 else "Pit", True) for x in range(7)}
     if role == "paladin":
         return Position(
             role,
@@ -71,7 +71,7 @@ def fixture(role: str) -> Position:
 
 def path_open(s: Position, start: tuple[int, int], edges: list[str], ritual: bool) -> bool:
     p = start
-    if ritual and not s.tiles[p].lit:
+    if p not in s.tiles or (ritual and not s.tiles[p].lit):
         return False
     for i, edge in enumerate(edges):
         q = at(p, edge)

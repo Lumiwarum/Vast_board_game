@@ -74,7 +74,7 @@
   {
     "group": "Ability",
     "name": "Stabby",
-    "instruction": "After Stabby hits the Paladin, reduce the Paladin's Grit by four.",
+    "instruction": "After Stabby hits the Paladin, reduce the Paladin's Grit by three.",
     "cost": "1 Stability"
   },
   {

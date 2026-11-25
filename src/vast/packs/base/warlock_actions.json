@@ -62,7 +62,7 @@
     "group": "Reactions",
     "name": "Skittish",
     "cost": "Enemy figure enters your space",
-    "instruction": "Move to a nearest eligible crypt, Pit or Dark tile at least two spaces away. Remove half your board Curses (round the loss down under the role text). Advance the Spells track."
+    "instruction": "Move to a nearest eligible crypt, Pit or Dark tile at least two spaces away. Remove half your board Curses (round the loss down under the role text). Once the 6+ domination slot is filled, remove only 1 Curse instead. Advance the Spells track."
   },
   {
     "group": "Learned spells",

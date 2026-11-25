@@ -1,0 +1,314 @@
+{
+  "source": "https://drive.google.com/file/d/19KFib3UlznH9JZdhr1CsrbgK5-4bKKMQ/view",
+  "sha256": "9f6b074d5058105c87fdb68e24e58b03073dcb96111197111b34167ff1805e7b",
+  "edition": "User-selected TMM Tiles.pdf, PNP - Public",
+  "orientation": "Clockwise from PDF upright. Walls listed north, east, south, west.",
+  "tiles": [
+    {
+      "id": "sheet-1-01",
+      "face": "Starting pit",
+      "walls": "",
+      "back": "sheet-back-pit"
+    },
+    {
+      "id": "sheet-1-02",
+      "face": "Armory",
+      "walls": "",
+      "back": "sheet-back-armory"
+    },
+    {
+      "id": "sheet-1-03",
+      "face": "Armory",
+      "walls": "",
+      "back": "sheet-back-armory"
+    },
+    {
+      "id": "sheet-1-04",
+      "face": "Armory",
+      "walls": "",
+      "back": "sheet-back-armory"
+    },
+    {
+      "id": "sheet-1-05",
+      "face": "Armory",
+      "walls": "W",
+      "back": "sheet-back-armory"
+    },
+    {
+      "id": "sheet-1-06",
+      "face": "Armory",
+      "walls": "W",
+      "back": "sheet-back-armory"
+    },
+    {
+      "id": "sheet-1-07",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-08",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-09",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-10",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-11",
+      "face": "Pit",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-12",
+      "face": "Pit",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-13",
+      "face": "Pit",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-14",
+      "face": "Pit",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-1-15",
+      "face": "Pit",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-01",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-02",
+      "face": "Pit",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-03",
+      "face": "Pit",
+      "walls": "ESW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-04",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-05",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-06",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-07",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-08",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-09",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-10",
+      "face": "Blood",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-11",
+      "face": "Blood",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-12",
+      "face": "Treasure",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-13",
+      "face": "Treasure",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-14",
+      "face": "Blood",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-3-15",
+      "face": "Blood",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-01",
+      "face": "Blood",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-02",
+      "face": "Treasure",
+      "walls": "ESW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-03",
+      "face": "Treasure",
+      "walls": "ESW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-04",
+      "face": "Blood",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-05",
+      "face": "Treasure",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-06",
+      "face": "Treasure",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-07",
+      "face": "Poltergeist",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-08",
+      "face": "Poltergeist",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-09",
+      "face": "Poltergeist",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-10",
+      "face": "Poltergeist",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-11",
+      "face": "Poltergeist",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-12",
+      "face": "Poltergeist",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-13",
+      "face": "Poltergeist",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-14",
+      "face": "Poltergeist",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-5-15",
+      "face": "Poltergeist",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-01",
+      "face": "Shrine",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-02",
+      "face": "Shrine",
+      "walls": "",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-03",
+      "face": "Shrine",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-04",
+      "face": "Shrine",
+      "walls": "W",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-05",
+      "face": "Shrine",
+      "walls": "SW",
+      "back": "sheet-back-dark"
+    },
+    {
+      "id": "sheet-7-06",
+      "face": "Shrine",
+      "walls": "EW",
+      "back": "sheet-back-dark"
+    }
+  ]
+}

@@ -48,7 +48,12 @@ def export() -> None:
         f'<script type="application/json" id="offline-encounter">{branches}</script>'
         f'<script type="module">{js}</script>',
     )
-    (ROOT / "play.html").write_text(page, encoding="utf-8")
+    launcher = """<dialog id="local-launch"><h2>Play the shared game</h2>
+<p>Open Start Game.cmd in this folder to start a fresh five-player game in your browser.</p>
+<p><a href="http://127.0.0.1:8778/">Open the running prototype</a></p>
+<button onclick="this.closest('dialog').close()">Open offline practice positions</button></dialog>
+<script>document.getElementById('local-launch').showModal()</script>"""
+    (ROOT / "play.html").write_text(page.replace("</body>", launcher + "</body>"), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -53,4 +53,6 @@ To inspect an existing TTS copy later, place a saved-game or Workshop JSON file 
 
 Run `python tools/assets/inspect_tts.py assets/private/tts/save.json` to print the declared deck layouts, object and card identifiers, and image URLs. The tool reads JSON locally without executing scripts or retrieving the URLs.
 
-A subsequent audit identified the official Workshop room deck and 45 card indices. The room atlas returned a regional notice, leaving the retail face-by-face wall inventory unverified. The build excludes prototype tile sheets. [Official Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=1226877155)
+A subsequent audit identified the official Workshop room deck and 45 card indices. The room atlas returned a regional notice, leaving the retail face-by-face wall inventory unverified. The user subsequently selected the separate Drive tile sheet as the artwork source. [Official Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=1226877155)
+
+The [user-selected tile sheet](https://drive.google.com/file/d/19KFib3UlznH9JZdhr1CsrbgK5-4bKKMQ/view) supplies 51 front images and three distinct backs. Source-page and row-major slot numbers form each asset ID, e.g. `sheet-5-14`. The [manifest](../src/vast/packs/base/tile_faces.json) records the upright walls for every copy. Private 675 ? 675 crops live in `assets/private/`. The board uses the rulebook Entrance in addition to these faces.

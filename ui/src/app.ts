@@ -1,6 +1,6 @@
 type Phase = 'approach' | 'orient' | 'combat' | 'complete';
 type Action = { type: 'crusade' | 'prepare' | 'attack' | 'orient'; value: string };
-type Tile = {x: number; y: number; face: string; lit: boolean; rotation: number};
+type Tile = {x: number; y: number; face: string; lit: boolean; rotation: number; art?: string; art_rotation?: number};
 type Stat = 'cubes' | 'strength' | 'grit' | 'light' | 'fury' | 'health';
 type Observation = Record<Stat, number> & {
   phase: Phase; tiles: Tile[]; actions: Action[]; position: [number,number];
@@ -44,11 +44,11 @@ function drawBoard() {
     if (t) {
       const faces: Record<string, string> = {'Entrance':'tile-entrance.png','Poltergeist':'tile-poltergeist.png',
                     'Dark':'tile-dark.png','Armory':'tile-armory-dark.png','Starting pit':'tile-starting-pit.png'};
-      const file = faces[name];
+      const file = t.art ?? faces[name];
       const face = document.createElement('div');
       face.className = 'face ' + (t.lit ? 'lit' : 'dark');
       if (file) face.style.backgroundImage = 'url(' + art + file + ')';
-      face.style.transform = 'rotate(' + t.rotation + 'deg)';
+      face.style.transform = 'rotate(' + (t.art_rotation ?? t.rotation) + 'deg)';
       el.append(face);
       if (name === 'Armory' || name === 'Starting pit') {
         const symbol = document.createElement('span');
