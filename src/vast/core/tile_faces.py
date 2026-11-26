@@ -24,6 +24,9 @@ CATALOG = tuple(
     )["tiles"]
 )
 BY_ID = {face.id: face for face in CATALOG}
+WORKSHOP_ARMORIES = tuple(json.loads(
+    files("vast").joinpath("packs/base/workshop_tiles.json").read_text(encoding="utf-8")
+)["armories"])
 
 
 def rotated(walls: str, degrees: int) -> str:

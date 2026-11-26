@@ -21,7 +21,7 @@ def test_reveal_prepare_timing_and_immediate_grit():
     m.board.stats["Grit"] = 5
     take(m, "Crusade", "C7")
     preview = m.observe()["orientation"]
-    assert preview["art"] == "sheet-5-14.png"
+    assert preview["art"].removeprefix("workshop-tile-") == "sheet-5-14.png"
     assert set(preview["walls"]) == {"90", "270"}
     before = m.revision
     with pytest.raises(ValueError):
@@ -95,6 +95,59 @@ def test_empty_treasure_deck_and_shrine_exchange_prepare():
     take(m,keep.type,keep.value)
     assert keep.value in m.paladin_cards.played
     assert m.board.stats["Grit"] == 10 and m.board.stats["Hero cubes"] == 2
+
+
+def test_treasure_reshuffles_unoffered_card_but_keeps_boxed_card_out():
+    m = open_match()
+    p = m.board.figures["Paladin"]
+    m.board.tokens[p] = Counter(Treasure=2)
+    m.crusade.treasures[:] = ["Armor", "Halo"]
+    take(m, "Crusade", "D7")
+    take(m, "Begin turn")
+    take(m, "Offer treasure", "Armor")
+    take(m, "Begin turn")
+    take(m, "Box for 5 Grit", "Armor")
+    assert m.paladin_cards.box == ["Armor"]
+    assert m.crusade.treasure_offer == ["Halo"]
+    assert not m.crusade.treasure_discards
+    take(m, "Begin turn")
+    take(m, "Offer treasure", "Halo")
+    take(m, "Begin turn")
+    take(m, "Keep treasure", "Halo")
+    assert m.board.stats["Grit"] == 5
+    assert "Halo" in m.paladin_cards.played
+
+
+def test_favor_exchange_can_draw_from_its_just_discarded_card():
+    m = open_match()
+    p = m.board.figures["Paladin"]
+    m.board.tiles[p].tile_id = "sheet-7-01"
+    m.board.tiles[p].face = "Shrine"
+    m.crusade.favors[:] = ["Divination"]
+    m.paladin_cards.played.add("Pathfinder")
+    take(m, "Crusade", "D7")
+    take(m, "Exchange favor", "Pathfinder")
+    assert m.crusade.favor_offer == ["Divination", "Pathfinder"]
+    take(m, "Keep favor", "Divination")
+    assert m.crusade.discards == ["Pathfinder"]
+
+
+def test_paladin_cannot_spend_hero_cubes_after_last_cube_on_sprint():
+    m = open_match()
+    p = m.board.figures["Paladin"]
+    m.board.tiles[2, 6].lit = True
+    m.board.stats["Hero cubes"] = 1
+    take(m, "Start Sprint")
+    take(m, "Sprint step", "C7")
+    take(m, "Finish Sprint")
+    assert m.board.stats["Hero cubes"] == 0
+    assert not {"Prepare", "Crusade", "Start Sprint"} & {action.type for action in m.options()}
+    before = m.observe()
+    rng = m.crusade.rng.getstate()
+    with pytest.raises(ValueError):
+        m.act("paladin", Action("Crusade", "C7"))
+    assert m.crusade.rng.getstate() == rng and m.observe() == before
+    assert m.board.figures["Paladin"] != p
 
 
 def test_spider_owns_placement_then_paladin_resumes():

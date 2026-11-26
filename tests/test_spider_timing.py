@@ -1,6 +1,48 @@
 import pytest
+from collections import Counter
 from vast.core.match import Match
 from vast.core.state import Action
+
+
+def test_power_redraw_cycles_through_twelve_physical_cards():
+    m = Match()
+    for _ in range(2):
+        m.act(m.role, Action("Begin turn"))
+        m.act(m.role, Action("End turn"))
+    m.act("spider", Action("Begin turn"))
+    sp = m.spider
+    m.act("spider", Action("Finish Terror phase"))
+    card = m.board.hand[0]
+    m.act("spider", Action("Cast Fangs", card))
+    assert sp.discard == [card]
+    m.act("spider", Action("Finish spell"))
+    for _ in range(5):
+        m.debug_next_turn("spider")
+        m.act("spider", Action("Begin turn"))
+        assert len(m.board.hand) == m.board.stats["Spirit"]
+        assert Counter(sp.deck + sp.discard + m.board.hand) == {"Eyes": 4, "Fangs": 4, "Webs": 4}
+
+
+def test_sorcerer_casts_webs_as_eyes_and_spends_the_webs_card():
+    m = Match()
+    for _ in range(2):
+        m.act(m.role, Action("Begin turn"))
+        m.act(m.role, Action("End turn"))
+    m.act("spider", Action("Begin turn"))
+    m.debug_next_turn("spider")
+    m.act("spider", Action("Begin turn"))
+    m.act("spider", Action("Choose form", "Sorcerer"))
+    m.act("spider", Action("Finish Terror phase"))
+    s = m.board
+    if "Webs" not in s.hand:
+        index = m.spider.deck.index("Webs")
+        s.hand[0], m.spider.deck[index] = m.spider.deck[index], s.hand[0]
+    assert Action("Cast Webs", "Webs") in m.options()
+    assert Action("Cast Fangs", "Webs") not in m.options()
+    count = s.hand.count("Webs")
+    m.act("spider", Action("Cast Eyes", "Webs"))
+    assert s.hand.count("Webs") == count - 1
+    assert m.spider.discard[-1] == "Webs" and m.spider.pending == "Eyes"
 
 def test_spiderling_route_blocks_casts_and_other_figures_until_finished():
     m=Match()

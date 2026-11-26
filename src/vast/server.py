@@ -7,7 +7,6 @@ from pathlib import Path
 
 from .core.engine import Action, VastGame
 from .core.match import Match
-from .core.relay import RelayMatch
 from .core.tile_faces import CATALOG
 
 UI = Path(__file__).with_name("ui")
@@ -26,6 +25,7 @@ ART_FILES = (
         "pit.png",
         "header.jpg",
         "board.png",
+        "board-workshop.jpg",
         "tile-armory-dark.png",
         "tile-starting-pit.png",
         "skeletons.png",
@@ -37,16 +37,19 @@ ART_FILES = (
 
 
 ART_FILES.update(p.name for p in ART.glob("card-*.png"))
+ART_FILES.update(p.name for p in ART.glob("piece-*.png"))
+ART_FILES.update(p.name for p in ART.glob("workshop-tile-*.png"))
 ART_FILES.update(f"player-board-{role}.jpg" for role in ("paladin","skeletons","spider","manor","warlock","sorcerer","spiderlings"))
 
 
 class Table(HTTPServer):
-    def __init__(self, port: int, match_type=Match):
+    def __init__(self, port: int, *, debug: bool = False):
         super().__init__(("127.0.0.1", port), Handler)
-        self.match = match_type()
+        self.match = Match()
         self.match_history = []
         self.game = VastGame()
         self.revision = 0
+        self.debug = debug
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -68,6 +71,8 @@ class Handler(BaseHTTPRequestHandler):
     def match_state(self):
         state = self.server.match.observe()
         state["canUndo"] = bool(self.server.match_history)
+        if self.server.debug:
+            state["debugNextTurn"] = self.server.match.can_debug_next_turn()
         return state
 
     def do_GET(self) -> None:
@@ -88,7 +93,11 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/action", "/api/reset", "/api/match/action", "/api/match/reset", "/api/match/undo"):
+        if self.path not in ("/api/action", "/api/reset", "/api/match/action", "/api/match/reset",
+                             "/api/match/undo", "/api/match/debug-next-turn"):
+            self.send_error(404)
+            return
+        if self.path == "/api/match/debug-next-turn" and not self.server.debug:
             self.send_error(404)
             return
         if self.headers.get_content_type() != "application/json":
@@ -105,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_error(409, "Match changed")
                     return
                 if self.path.endswith("/reset"):
-                    fresh = type(match)()
+                    fresh = Match()
                     fresh.revision = match.revision + 1
                     self.server.match = fresh
                     self.server.match_history.clear()
@@ -115,6 +124,11 @@ class Handler(BaseHTTPRequestHandler):
                     restored = self.server.match_history.pop()
                     restored.revision = match.revision + 1
                     self.server.match = restored
+                elif self.path.endswith("/debug-next-turn"):
+                    advanced = deepcopy(match)
+                    advanced.debug_next_turn(data["role"])
+                    self.server.match_history.append(match)
+                    self.server.match = advanced
                 else:
                     previous = deepcopy(match)
                     match.act(data["role"], Action(**data["action"]))
@@ -139,9 +153,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open-browser", action="store_true")
-    parser.add_argument("--prototype", action="store_true", help="Run the earlier live rules.")
+    parser.add_argument("--debug", action="store_true", help="Enable the same-faction next-turn control.")
     args = parser.parse_args()
-    with Table(args.port, Match if args.prototype else RelayMatch) as table:
+    with Table(args.port, debug=args.debug) as table:
         print(f"Vast playtest at http://127.0.0.1:{table.server_port}", flush=True)
         if args.open_browser:
             import webbrowser

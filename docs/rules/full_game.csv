@@ -1,15 +1,19 @@
 role,group,action,status,retail_source,pytest_node
-manor,Assign Omens,Assign Omen,unaudited,,
+shared,Setup,Prepare retail tile inventory,verified,Retail rulebook p. 3 (Components and setup),tests/test_tile_faces.py::test_live_workshop_inventory_matches_all_rooms_and_four_armories
+shared,Card decks,Refill an empty draw pile,verified,Retail rulebook p. 2 (Rules for Components),tests/test_crusade.py::test_treasure_reshuffles_unoffered_card_but_keeps_boxed_card_out
+shared,Component supply,Count dominated pieces against the shared supply,verified,Retail rulebook pp. 2 and 14 (Components and Domination),tests/test_match.py::test_dominated_piece_stays_in_slot_and_counts_against_placement
+shared,Component supply,Limit force walls and breaches,verified,Retail rulebook pp. 2–3 and 5 (Components and Breaches and Force Walls),tests/test_match.py::test_force_wall_and_breach_supplies_gate_paladin_cards
+manor,Assign Omens,Assign Omen,verified,Retail rulebook p. 12 (Assign Omens),tests/test_manor.py::test_omens_fund_ordered_optional_powers_and_clear_next_turn
 manor,Finish turn,Draw Rituals,unaudited,,
 manor,Finish turn,Place Treasures,unaudited,,
 manor,Finish turn,Return Omens,unaudited,,
-manor,First turn,Place Wraith,unaudited,,
-manor,Powers in order,Move Wraith,unaudited,,
-manor,Powers in order,Place Walls,unaudited,,
-manor,Powers in order,Reveal Tiles,unaudited,,
-manor,Powers in order,Shift 1 Tile,unaudited,,
-manor,Powers in order,Swap 2 Tiles,unaudited,,
-manor,Reveal effect,Spooky,unaudited,,
+manor,First turn,Place Wraith,verified,Retail Manor setup sheet p. 7,tests/test_api.py::TableTests::test_round_one_prototype_runs_through_engine_api
+manor,Powers in order,Move Wraith,verified,Retail rulebook p. 12 (Move Wraith),tests/test_skittish.py::test_enemy_entry_interrupts_and_resumes_the_same_turn
+manor,Powers in order,Place Walls,verified,Retail rulebook p. 12 (Place Walls),tests/test_manor.py::test_wall_power_uses_only_open_tile_edges_and_available_supply
+manor,Powers in order,Reveal Tiles,verified,Retail rulebook pp. 4 and 12 (Revealing and Manor powers),tests/test_manor.py::test_reveal_orientation_and_spooky_are_required_private_choices
+manor,Powers in order,Shift 1 Tile,verified,Retail rulebook pp. 5 and 12 (Shift 1 Tile) and BGG Vast TMM FAQ,tests/test_manor.py::test_shift_carries_pieces_and_pauses_for_skittish_before_orientation
+manor,Powers in order,Swap 2 Tiles,verified,Retail rulebook pp. 5 and 12 (Swap 2 Tiles) and BGG Vast TMM FAQ,tests/test_manor.py::test_swap_carries_both_tiles_and_their_contents
+manor,Reveal effect,Spooky,verified,Retail rulebook p. 12 (Manor traits),tests/test_manor.py::test_reveal_orientation_and_spooky_are_required_private_choices
 manor,Ritual,Perform a Ritual,unaudited,,
 manor,Ritual,Place Portent,unaudited,,
 manor,Ritual cards,1 Seal · E E E,unaudited,,
@@ -26,7 +30,7 @@ manor,Ritual cards,3 Seals · E E E E E E,unaudited,,
 manor,Ritual cards,3 Seals · E N E N E E,unaudited,,
 manor,Ritual cards,3 Seals · S E S E E E,unaudited,,
 paladin,Crusade,Attack a figure,unaudited,,
-paladin,Crusade,Collect treasure,unaudited,,
+paladin,Crusade,Collect treasure,verified,Retail rulebook p. 6 (Collect Treasures),tests/test_crusade.py::test_treasure_reshuffles_unoffered_card_but_keeps_boxed_card_out
 paladin,Crusade,Orient a revealed room,unaudited,,
 paladin,Crusade,Use a Shrine,unaudited,,
 paladin,End of turn,Finish actions,unaudited,,
@@ -105,14 +109,15 @@ spider,3 · Spiderlings powers,Eyes · Spiderlings,unaudited,,
 spider,3 · Spiderlings powers,Fangs · Spiderlings,unaudited,,
 spider,3 · Spiderlings powers,Webs · Spiderlings,unaudited,,
 spider,3 · Spiderlings spells,Loot,unaudited,,
-spider,4 · Hand,Redraw power cards,unaudited,,
+spider,4 · Hand,Redraw power cards,verified,Retail rulebook p. 11 (Discard and Draw Power Cards),tests/test_spider_timing.py::test_power_redraw_cycles_through_twelve_physical_cards
 spider,Map effects,Collect Blood,unaudited,,
 spider,Map effects,Hatch an Egg,unaudited,,
 spider,Map effects,Resolve Shapeshifter,unaudited,,
 spider,Victory,Escape the manor,unaudited,,
 warlock,Collect cubes,Collect magic cubes,unaudited,,
-warlock,Curse and dominate,Distribute curses,unaudited,,
+warlock,Curse and dominate,Distribute curses,verified,Retail rulebook p. 14 (Curse and Dominate),tests/test_match.py::test_live_warlock_distributes_curses_on_next_turn
 warlock,Curse and dominate,Dominate a piece,unaudited,,
+warlock,Curse and dominate,Gain a magic cube from domination,verified,Retail rulebook pp. 14–15 (Domination and Warlock board),tests/test_match.py::test_live_warlock_can_spend_domination_cube_same_turn
 warlock,End of turn,Finish actions,unaudited,,
 warlock,Gain spells,Learn a spell,unaudited,,
 warlock,Learned spells,Enclose,unaudited,,
@@ -126,7 +131,8 @@ warlock,Learned spells,Syphon Specialize,unaudited,,
 warlock,Learned spells,Teleport,unaudited,,
 warlock,Learned spells,Treasure Link,unaudited,,
 warlock,Reactions,Hexomancer,unaudited,,
-warlock,Reactions,Skittish,unaudited,,
+warlock,Reactions,Skittish,specified,Retail rulebook p. 14 (Skittish) and BGG Vast TMM FAQ,
+warlock,Reactions,Interrupt current movement with Skittish,verified,Retail rulebook p. 14 (Skittish) and BGG Vast TMM FAQ,tests/test_skittish.py::test_enemy_entry_interrupts_and_resumes_the_same_turn
 warlock,Take actions,Conjure Treasure,unaudited,,
 warlock,Take actions,Sneak,unaudited,,
 warlock,Take actions,Summon Poltergeist,unaudited,,

@@ -11,23 +11,46 @@
 #cardShelf{grid-column:1/-1}#cards{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem}#cards article{flex:0 0 200px;width:200px}#cards article.skeletonCard{flex-basis:150px;width:150px}#cards article img{height:245px;object-fit:contain}#cards article.skeletonCard img{height:173px}#selection{width:min(850px,94vw);max-height:88vh;overflow:auto;border:1px solid #aaa;border-radius:8px}dialog::backdrop{background:#15192199}#selectionOptions{display:flex;flex-wrap:wrap;gap:1rem}#selectionOptions article{width:180px;padding:.6rem;background:#fff9e9;border:1px solid #c3b899;border-radius:4px}#selectionOptions img{width:100%;height:220px;object-fit:contain}#selectionOptions button{display:block;width:100%;margin-top:.5rem}
 #marchOrder{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:.6rem;width:100%;overflow:auto}#marchOrder .marchSeat{min-width:150px;padding:.5rem;border:1px solid #c4bca9;border-radius:5px;background:#f5f2e9}#marchOrder .marchSeat.active{outline:3px solid #26704e}#marchOrder article{width:150px;max-width:100%;padding:.4rem;margin:.5rem auto}#marchOrder .facedown{height:210px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#353840,#353840 8px,#414650 8px,#414650 16px);color:white;border-radius:5px}#storedGear{width:100%;display:flex;gap:.7rem;flex-wrap:wrap}#storedGear h3{width:100%}
 </style>
-<header><h1>Vast <small style="font-size:.55em">The Mysterious Manor</small></h1><div class="controls"><a href="/practice">Practice positions</a><button id="undo" disabled>Undo</button><button id="reset">New match</button></div></header>
+<style>
+#manorMap.workshop{background-image:url(/assets/private/board-workshop.jpg)}
+#manorMap.workshop #board{inset:8.7%}
+.pieceIcon{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;margin-right:.2em}
+#board .figures{display:flex;flex-wrap:wrap;align-items:center;gap:2px;background:transparent}
+#board .figures:empty{display:none}
+#board .figureIcon{width:clamp(13px,3vw,33px);height:clamp(13px,3vw,33px);object-fit:contain;filter:drop-shadow(0 1px 2px #222)}
+#board .figures.crowded .figureIcon{width:clamp(10px,2vw,20px);height:clamp(10px,2vw,20px)}
+.forceWall{position:absolute;z-index:2;pointer-events:none;width:12%;height:2.5%;border-radius:3px;background:#472852 center/100% 100% no-repeat}
+#cards details{flex-basis:100%}
+.referenceCards{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.dominatedPiece{position:absolute;display:grid;place-items:center;background:#252d32e8;color:white;border-radius:6px;text-align:center;font-size:clamp(9px,1.3vw,12px)}
+.dominatedPiece .pieceIcon{width:2em;height:2em;margin:0}
+#supplies{line-height:1.25}
+#manorPlan ul{list-style:none;padding:0;margin:.4rem 0}
+#manorPlan li{display:flex;align-items:center;gap:.35rem;padding:.2rem .35rem}
+#manorPlan li[aria-current]{background:#e9dff4;border-radius:4px}
+#manorPlan li span{flex:1}
+#manorPlan button{padding:.12rem .4rem}
+#board .cell.manorSelected{box-shadow:inset 0 0 0 3px #eec45c}
+</style>
+<header><h1>Vast <small style="font-size:.55em">The Mysterious Manor</small></h1><div class="controls"><button id="debugNext" hidden disabled>Debug: Next turn for this faction</button><button id="undo" disabled>Undo</button><button id="reset">New match</button></div></header>
 <p>Five-player prototype. Choose an action, resolve its highlighted choices, and keep playing until you select End turn.</p>
 <small id="build"></small><h2 id="turn"></h2><p id="status" role="status"></p>
 <section id="cover" hidden><button class="primary" id="begin">Begin my turn</button></section>
 <main id="table" hidden><section><h3 id="boardTitle">Manor</h3><p id="mapHint" aria-live="polite"></p><div id="preview"></div><div id="manorMap"><div id="board"></div><div id="grounds"></div></div><p id="walls"></p></section><aside>
-<section><h3 id="sheetTitle"></h3><div id="sheetFrame"><img id="sheet" alt=""><div id="slots"></div></div><button id="enlarge">Enlarge board</button><h3 id="phase"></h3><p id="goal"></p><p id="stats"></p><p id="hand"></p><div id="march"></div><div id="choices"><div id="action" aria-label="Faction actions"></div><div id="directChoices"></div><label id="targetLabel" hidden>Choice <select id="target"></select></label><div class="controls"><button class="primary" id="apply" hidden>Apply</button><div id="finishActions"></div><button id="end">End turn</button></div></div></section>
+<section><h3 id="sheetTitle"></h3><div id="sheetFrame"><img id="sheet" alt=""><div id="slots"></div></div><button id="enlarge">Enlarge board</button><h3 id="phase"></h3><p id="goal"></p><p id="stats"></p><small id="supplies"></small><div id="manorPlan"></div><p id="hand"></p><div id="march"></div><div id="choices"><div id="action" aria-label="Faction actions"></div><div id="directChoices"></div><label id="targetLabel" hidden>Choice <select id="target"></select></label><div class="controls"><button class="primary" id="apply" hidden>Apply</button><div id="finishActions"></div><button id="end">End turn</button></div></div></section>
 <section><h3>Recent actions</h3><ol id="history"></ol></section></aside><section id="cardShelf"><h2>Cards</h2><div id="cards" aria-label="Current cards"></div></section></main>
 <dialog id="selection"><h2 id="selectionTitle"></h2><div id="selectionOptions"></div><button id="closeSelection">Back</button></dialog><dialog id="zoom"><button id="closeZoom">Close</button><img id="fullSheet" alt="Enlarged faction board"></dialog>
 <script type="module">
 const el=id=>document.getElementById(id);
 let state,busy=false;
 const printedSlots = {
-  paladin:[['Prepare',5,26,28,6],['Sprint',5,35,28,7],['Crusade',5,46,28,7]],
-  skeletons:[['Ranged Strike',1,36,23,21],['Arm',25,36,15,21],['Breach',41,36,17,21],['Loot',79,36,20,21]],
-  spider:[['Feed',8,25,45,5],['Scare',8,30,45,6],['Move',4,41,55,9]],
-  manor:[['Place force wall',34,36,44,9],['Move Wraith',34,44,44,9],['Perform ritual',28,56,56,7]],
-  warlock:[['Syphon',4,57,30,8],['Sneak',38,57,30,8],['Summon Poltergeist',4,72,30,8],['Conjure Treasure',38,72,30,8],['Dominate',61,14,16,15]]
+  paladin:[['Prepare',5,26,28,6],['Start Sprint',5,35,28,7],['Crusade',5,46,28,7]],
+  skeletons:[['Ranged Strike',2,34,21,23],['Loot',24,34,20,23],['Breach',45,34,19,23],['Tunnel',65,34,19,23],['Arm',85,34,14,23]],
+  spider:[['Choose form',3,15.5,47,4],['Feed',8,25,45,5],['Scare',8,30,45,6]],
+  manor:[['Place force wall',34,39,44,9],['Move Wraith',34,48,44,9],['Perform ritual',29,59,48,7]],
+  warlock:[['Syphon',5.2,58.2,27.8,6],['Sneak',37.8,58.2,27.8,6],
+    ['Conjure Treasure',5.2,72.9,27.8,6],['Summon Poltergeist',37.8,72.9,27.8,6],
+    ...[3,22.6,42.2,61.8,81.3].map((left,index)=>['Dominate (slot '+(index+1)+')',left,14.3,15.7,14.5])]
 };
 const roomArt={Pit:'sheet-1-07.png',Entrance:'tile-entrance.png',Shrine:'sheet-7-01.png',Dark:'sheet-back-dark.png'};
 let selected='',wallStart='';
@@ -81,6 +104,7 @@ function targets(){
    for(const [angle,walls] of Object.entries(s.orientation.walls)){
      const b=document.createElement('button'),img=document.createElement('img');
      img.src='/assets/private/'+s.orientation.art;img.alt=s.orientation.face+' at '+angle+' degrees';
+     img.onerror=()=>img.remove();
      img.style.transform='rotate('+angle+'deg)';
      b.append(img,angle+'? ? '+(walls||'open'));
      b.setAttribute('aria-pressed',String(selected===s.orientation?.action&&el('target').value===angle));
@@ -103,7 +127,7 @@ function targets(){
  }
  el('mapHint').textContent=onMap?(selected==='Place force wall'?(wallStart?'Choose the neighboring tile. Select '+wallStart+' again to cancel.':'Choose either tile bordering the wall.'):'Choose a highlighted tile for '+selected+'.'):'';
  for(const button of document.querySelectorAll('[data-action]'))button.setAttribute('aria-pressed',String(button.dataset.action===selected));
- for(const cell of [...el('board').children,...el('grounds').children]){
+ for(const cell of document.querySelectorAll('#board .cell, #grounds button')){
    const activate=markedCell(cell.dataset.key,values);
    cell.disabled=!activate;cell.classList.toggle('legal',Boolean(activate));cell.onclick=activate||null;
  }
@@ -114,47 +138,111 @@ function render(){
  if(s.mode!=='prototype'){el('status').textContent='This server is running the older endgame. Use Start Game.cmd in the game folder to open the round-one prototype.';el('begin').disabled=true;return}
  wallStart='';
  el('undo').disabled=!s.canUndo;
+ el('debugNext').hidden=!('debugNextTurn' in s);
+ el('debugNext').disabled=!s.debugNextTurn;
  el('turn').textContent=s.winner?s.winner.toUpperCase()+' wins':('Round '+s.round+' / '+(s.covered?'Pass the laptop to ':'')+s.role.toUpperCase());
  el('cover').hidden=!s.covered;el('table').hidden=s.covered;
  if(s.covered){el('cards').replaceChildren();selected='';el('directChoices').replaceChildren();el('finishActions').replaceChildren();el('grounds').replaceChildren();el('march').replaceChildren();el('slots').replaceChildren();el('preview').replaceChildren();el('board').replaceChildren();el('history').replaceChildren();el('stats').textContent=el('hand').textContent='';el('action').replaceChildren();el('target').replaceChildren();return}
  const sheetRole=s.role==='spider'?(s.figures.Sorcerer?'sorcerer':s.figures['Giant Spider']?'spider':'spiderlings'):s.role;
+ const hasBoard=s.playerBoardArt?.includes(sheetRole);
  el('sheetTitle').textContent=s.role+' player board';
- el('sheet').src='/assets/private/player-board-'+sheetRole+'.jpg';
+ el('sheetFrame').hidden=el('enlarge').hidden=!hasBoard;
+ if(hasBoard)el('sheet').src='/assets/private/player-board-'+sheetRole+'.jpg';
+ else el('sheet').removeAttribute('src');
  el('sheet').alt=el('sheetTitle').textContent;
- el('goal').textContent=s.objective??{
+ el('goal').textContent={
  paladin:'Defeat five Spiderlings by hitting the Spider during Crusades. Use Prepare and Fury to raise attack strength.',
  skeletons:'Activate each Skeleton in March Order. Move onto an Armory and choose Arm to draw gear.',
  spider:'Reach 12 Terror and escape south from D7 as the Giant Spider with movement remaining.',
  manor:'Reach 14 Seals. The prototype ritual needs six clear steps in a straight line from the Wraith.',
- warlock:'Fill all five slots. Syphon near figures and end your turn to distribute curses among connected treasures and poltergeists.'
+ warlock:'Fill all five slots. Syphon near figures, then distribute curses across your network at the start of your next turn.'
  }[s.role];
  if(s.orientation)el('goal').textContent=s.orientation.face+' at '+s.orientation.space+'. Click a facing to orient the room.';
  if(s.combat)el('goal').textContent='Strength '+s.combat.strength+' / '+Object.entries(s.combat.defenses).map(([n,d])=>n+' (Defense '+d+')').join(', ')+(s.combat.selected?' / Attacking '+s.combat.selected:'');
- if(s.phase==='skittish')el('goal').textContent='Choose a highlighted space to flee before the Crusade continues.';
+ if(s.phase==='skittish')el('goal').textContent='Choose a highlighted space for the Warlock to flee. Then pass the laptop back to the current player.';
  if(s.phase==='offer treasure')el('goal').textContent='Choose one of the drawn treasures to offer the Paladin.';
  if(s.phase==='place spiderlings')el('goal').textContent='Place each surviving Spiderling adjacent to the last placement.';
  if(s.phase==='merge spiderlings')el('goal').textContent='Choose which Spiderling’s tile will hold the '+s.spiderTransformation+'.';
- el('phase').textContent=({choose:'Choose an action',done:'Actions complete - end your turn',orient:'Choose the room rotation',march:'Move Shooty',terror:'Gain Terror',dominate:'Domination',wraith:'Move the Wraith'})[s.phase]||s.phase;
- el('stats').textContent=Object.entries(s.stats).map(([k,v])=>k+' '+v).join(' / ');
+ el('phase').textContent=({choose:'Choose an action',done:'Actions complete - end your turn',orient:'Choose the room rotation',march:'Move Shooty',terror:'Gain Terror',dominate:'Domination',walls:'Place walls',wraith:'Move the Wraith',ritual:'Resolve the ritual'})[s.phase]||s.phase;
+ el('stats').replaceChildren();
+ Object.entries(s.stats).forEach(([name,value],index)=>{
+   if(index)el('stats').append(' / ');
+   addPiece(el('stats'),name==='Curses'?'Curse':name,name+' '+value);
+ });
+ const available=Object.entries(s.supplies||{}).filter(([name])=>['Treasure','Poltergeist','Force Wall','Breach','Web','Blood','Egg','Curse'].includes(name));
+ el('supplies').textContent=available.length?'In supply · '+available.map(([name,count])=>count+' '+name).join(' / '):'';
+ if(!hasBoard&&s.role==='warlock'&&s.dominatedSlots?.some(Boolean)){
+   const slots=s.dominatedSlots.flatMap((piece,index)=>piece?['Slot '+(index+1)+' '+piece.name]:[]);
+   el('supplies').append(document.createElement('br'),slots.join(' / '));
+ }
+ const plan=el('manorPlan');plan.replaceChildren();
+ if(s.manorPlan){
+   const heading=document.createElement('strong'),list=document.createElement('ul');
+   heading.textContent=s.phase==='omen assignment'?'Unassigned Omens '+s.unassignedOmens:'Manor powers';
+   for(const track of s.manorPlan){
+     const row=document.createElement('li'),label=document.createElement('span');
+     const count=track.omens+track.portents;
+     label.textContent=track.power+' · '+(track.remaining===null?count+' cubes':track.remaining+' remaining');
+     row.append(label);
+     if(track.active)row.setAttribute('aria-current','step');
+     for(const [type,symbol] of [['Assign Omen','+'],['Return Omen','−']]){
+       if(!s.actions.some(a=>a.type===type&&a.value===track.power))continue;
+       const button=document.createElement('button');button.textContent=symbol;
+       button.setAttribute('aria-label',type+' · '+track.power);
+       button.onclick=()=>send(type,track.power);row.append(button);
+     }
+     list.append(row);
+   }
+   plan.append(heading,list);
+ }
  el('hand').textContent=s.hand.length?'Hand: '+s.hand.join(', '):'';
+ el('manorMap').classList.toggle('workshop',Boolean(s.workshopMap));
+ function addPiece(container,name,label=name,figure=false){
+   const file=s.pieceArt?.[name]||s.pieceArt?.[name.replace(/ (\d+|[NESW])$/,'')];
+   if(file){
+     const icon=document.createElement('img');icon.className=figure?'figureIcon':'pieceIcon';
+     icon.alt=figure?label:'';icon.title=figure?label:'';icon.src='/assets/private/'+file;
+     icon.onerror=()=>figure?icon.replaceWith(document.createTextNode(label)):icon.remove();
+     container.append(icon);
+   }
+   if(!figure||!file)container.append(label);
+ }
  el('board').replaceChildren();
  for(let row=1;row<=7;row++)for(const col of 'ABCDEFG'){
  const key=col+row, cell=document.createElement('button');cell.type='button';cell.dataset.key=key;cell.className='cell'+(s.rooms[key]?'':' empty');
+ cell.classList.toggle('manorSelected',s.manorSelectedTile===key);
  const label=document.createElement('span');label.textContent=key+' '+(s.orientation?.space===key?s.orientation.face:(s.rooms[key]||''));cell.append(label);
  const art=s.orientation?.space===key?{art:s.orientation.art,art_rotation:Number(Object.keys(s.orientation.walls)[0])}:s.tileArt?.[key];
  if(art){const face=document.createElement('i');Object.assign(face.style,{position:'absolute',inset:'0',zIndex:'-1',background:'center/cover url(/assets/private/'+art.art+')',transform:'rotate('+art.art_rotation+'deg)'});cell.style.isolation='isolate';cell.append(face)}
- const units=document.createElement('span');units.className='unit';units.textContent=Object.keys(s.figures).filter(f=>s.figures[f]===key).join(', ');cell.append(units);
- const markers=document.createElement('small');markers.textContent=Object.entries(s.markers[key]||{}).map(([k,v])=>v+' '+k).join(', ');cell.append(markers);
- if(s.relays&&key in s.relays){
-   const relay=document.createElement('small');relay.textContent=['Relay',...s.relays[key]].join(' / ');cell.append(relay);
- }
+ const units=document.createElement('span');units.className='unit figures';cell.append(units);
+ const occupants=Object.keys(s.figures).filter(f=>s.figures[f]===key);
+ units.classList.toggle('crowded',occupants.length>2);
+ for(const name of occupants)addPiece(units,name,name,true);
+ cell.title=[label.textContent,...occupants].join(' / ');
+ const markers=document.createElement('small');cell.append(markers);
+ Object.entries(s.markers[key]||{}).forEach(([name,count],index)=>{
+   if(index)markers.append(', ');
+   addPiece(markers,name,count+' '+name);
+ });
  el('board').append(cell)}
- const positions=[[5,18],[22,5],[50,5],[78,5],[95,18],[95,50],[95,82],[78,95],[50,95],[22,95],[5,82],[5,50]];
+ for(const [a,b] of s.walls){
+   const ax=a.charCodeAt(0)-65,bx=b.charCodeAt(0)-65,ay=Number(a[1])-1,by=Number(b[1])-1;
+   const wall=document.createElement('i');wall.className='forceWall';
+   wall.style.left=((ax+bx+1)*100/14)+'%';wall.style.top=((ay+by+1)*100/14)+'%';
+   wall.style.transform='translate(-50%,-50%) rotate('+(ax===bx?0:90)+'deg)';
+   if(s.pieceArt?.['Force Wall'])wall.style.backgroundImage='url(/assets/private/'+s.pieceArt['Force Wall']+')';
+   wall.setAttribute('aria-hidden','true');el('board').append(wall);
+ }
+ const positions=s.workshopMap
+   ?[[4.5,26.4],[26.4,4.5],[50,4.5],[73.6,4.5],[95.5,26.4],[95.5,50],[95.5,73.6],[73.6,95.5],[50,95.5],[26.4,95.5],[4.5,73.6],[4.5,50]]
+   :[[5,18],[22,5],[50,5],[78,5],[95,18],[95,50],[95,82],[78,95],[50,95],[22,95],[5,82],[5,50]];
  el('grounds').replaceChildren(...(s.grounds||[]).map((g,i)=>{
    const b=document.createElement('button'),[x,y]=positions[i];
-   b.dataset.key=g.id;b.style.left=x+'%';b.style.top=y+'%';b.classList.toggle('side',x===5||x===95);
+   b.dataset.key=g.id;b.style.left=x+'%';b.style.top=y+'%';b.classList.toggle('side',x<=5||x>=95);
    const units=Object.keys(s.figures).filter(n=>s.figures[n]===g.id);
-   b.textContent=[g.spawn?'Spawn '+g.spawn:g.id,...units].join(' ');b.title=g.id+(g.opening?' / gate '+g.opening:'');return b;
+   b.append(g.spawn?'Spawn '+g.spawn:g.id);
+   for(const name of units){b.append(' ');addPiece(b,name)}
+   b.title=g.id+(g.opening?' / gate '+g.opening:'');return b;
  }));
  el('march').replaceChildren();
  el('cards').replaceChildren();
@@ -169,13 +257,41 @@ function render(){
      image.onclick=()=>{el('fullSheet').src=image.src;el('zoom').showModal()};
      panel.append(image);
    }
-   panel.append(body);
+   if(card.instruction)panel.append(body);
    for(const a of s.actions.filter(a=>a.value===name&&['Offer treasure','Keep treasure','Box for 5 Grit','Keep favor','Play card','Cast Eyes','Cast Fangs','Cast Webs','Scare'].includes(a.type))){
-     const button=document.createElement('button');button.textContent=a.type;button.onclick=()=>chooseInWindow(a.type,s.actions.filter(choice=>choice.type===a.type));panel.append(button);
+     const button=document.createElement('button');button.textContent=a.type;
+     button.onclick=()=>send(a.type,a.value);panel.append(button);
    }
    destination.append(panel);
  }
  for(const [name,card] of Object.entries(s.offeredCards||{}))showCard(name,card,'Drawn card');
+ if(s.ritualHand){
+   const details=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent='Ritual hand ('+s.ritualHand.length+')';
+   const hand=document.createElement('div');hand.className='referenceCards';
+   for(const name of s.ritualHand){
+     const current=name===s.ritualCard;
+     showCard(name,current?{instruction:'Trace six clear spaces in a straight line from the Wraith.'}:{},'In hand',hand);
+     const directions=current?s.actions.filter(a=>a.type==='Perform ritual'):[];
+     if(directions.length){
+       details.open=true;
+       const button=document.createElement('button');
+       button.textContent='Perform ritual';
+       button.onclick=()=>chooseInWindow('Perform ritual',directions);
+       hand.lastElementChild.append(button);
+     }
+   }
+   details.append(summary,hand);el('cards').append(details);
+ }
+ const reference=(s.warlockCards||(s.role==='manor'&&!s.offeredCards
+   ?Array.from({length:13},(_,i)=>'Ritual '+(i+1)):[])).filter(name=>s.cardArt?.[name]);
+ if(reference.length){
+   const details=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent=s.role==='manor'?'Ritual card art':'Spell card art';
+   const gallery=document.createElement('div');gallery.className='referenceCards';
+   for(const name of reference)showCard(name,{},'Deck reference',gallery);
+   details.append(summary,gallery);el('cards').append(details);
+ }
  if(s.paladinCards){
    const c=s.paladinCards;
    for(const [name,card] of Object.entries(c.cards))showCard(name,card,c.played.includes(name)?'In play':'In hand');
@@ -214,9 +330,9 @@ function render(){
  }
  el('walls').textContent='Force walls: '+(s.walls.map(pair=>pair.join('-')).join(', ')||'none');
  el('history').replaceChildren(...s.history.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
- const finishing=s.actions.filter(a=>a.type!=='End turn'&&/^(Finish |Pass |Continue to |End actions)/.test(a.type));
+ const finishing=s.actions.filter(a=>a.type!=='End turn'&&/^(Finish |Pass |Skip |Continue to |End actions)/.test(a.type));
  el('finishActions').replaceChildren(...finishing.map(a=>{
-   const b=document.createElement('button');b.textContent=a.type;
+   const b=document.createElement('button');b.textContent=a.type==='Skip power'?'Skip remaining '+a.value:a.type;
    b.onclick=()=>send(a.type,a.value);return b;
  }));
  const names=[...new Set(s.actions.map(a=>a.type))].filter(n=>n!=='End turn'&&!finishing.some(a=>a.type===n));
@@ -229,7 +345,18 @@ function render(){
    const b=document.createElement('button');b.dataset.action=name;b.title=name;b.setAttribute('aria-label',name);
    Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=()=>activateAction(name);return b;
  }));
- selectAction(names.includes('Resolve encounter')?'Resolve encounter':names.includes('Choose opponent')?'Choose opponent':s.orientation?s.orientation.action:names.includes(selected)?selected:(names.find(n=>['Crusade','Move','Move Wraith','Sneak','Dominate','Place force wall'].includes(n))||names[0]||''));
+ if(s.role==='warlock'){
+   const track=printedSlots.warlock.slice(-5);
+   s.dominatedSlots?.forEach((piece,index)=>{
+     if(!piece)return;
+     const [,x,y,w,h]=track[index];
+     const marker=document.createElement('span');marker.className='dominatedPiece';
+     marker.title=piece.name;marker.setAttribute('aria-label','Slot '+(index+1)+': '+piece.name);
+     Object.assign(marker.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+     addPiece(marker,piece.kind,piece.name);el('slots').append(marker);
+   });
+ }
+ selectAction(names.includes('Resolve encounter')?'Resolve encounter':names.includes('Choose opponent')?'Choose opponent':s.orientation?s.orientation.action:names.includes(selected)?selected:(names.find(n=>['Crusade','Move','Move Wraith','Place Wraith','Reveal tile','Shift tile','Swap tiles','Select tile','Sneak','Dominate','Place force wall'].includes(n))||names[0]||''));
  el('choices').hidden=Boolean(s.winner);el('apply').disabled=!names.length;
  el('end').disabled=!s.actions.some(a=>a.type==='End turn');
  if(el('selection').open)el('selection').close();
@@ -242,9 +369,9 @@ function render(){
 
 }
 async function load(){const r=await fetch('/api/match');if(!r.ok)throw Error('Cannot open match');state=await r.json();render()}
-async function send(type,value='',reset=false){
+async function send(type,value='',endpoint='action'){
  if(busy)return;busy=true;el('status').textContent='';
- try{const r=await fetch('/api/match/'+(reset?'reset':'action'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision,role:state.role,action:{type,value}})});
+ try{const r=await fetch('/api/match/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision,role:state.role,action:{type,value}})});
  if(!r.ok){await load();throw Error('The action could not be applied. Review the current turn.')}state=await r.json();render()}
  catch(e){el('status').textContent=e.message}finally{busy=false}}
 el('undo').onclick=async()=>{
@@ -259,6 +386,7 @@ el('begin').onclick=()=>send('Begin turn');el('end').onclick=()=>send('End turn'
 el('enlarge').onclick=()=>{el('fullSheet').src=el('sheet').src;el('zoom').showModal()};
 el('closeSelection').onclick=()=>el('selection').close();
 el('closeZoom').onclick=()=>el('zoom').close();
-el('reset').onclick=()=>{if(state&&confirm('Replace this match and start again?'))send('','',true)};
+el('reset').onclick=()=>{if(state&&confirm('Replace this match and start again?'))send('','','reset')};
+el('debugNext').onclick=()=>send('','','debug-next-turn');
 load().catch(e=>el('status').textContent=e.message);
 </script></html>

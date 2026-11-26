@@ -22,10 +22,12 @@ def can_enter(tiles: dict[Point, Tile], point: Point, edge: str) -> bool:
 
 
 class VastGame:
-    def __init__(self, config: Config | None = None, seed: int = 42):
+    def __init__(self, config: Config | None = None, seed: int = 42, *, armory_pool=None):
         self.config = config or Config()
         self.pack = manifest(self.config)
         self.seed = seed
+        self.armory_pool = (tuple(f.id for f in CATALOG if f.face == "Armory")
+                            if armory_pool is None else armory_pool)
         self.reset()
 
     def reset(self) -> None:
@@ -43,7 +45,7 @@ class VastGame:
             ENTRANCE: Tile("Entrance", True, "N"),
             (3, 3): Tile("Starting pit", True, tile_id="sheet-1-01"),
         }
-        armories = self.rng.sample([f.id for f in CATALOG if f.face == "Armory"], len(ARMORIES))
+        armories = self.rng.sample(self.armory_pool, len(ARMORIES))
         tiles.update(
             {p: Tile("Armory", False, tile_id=i) for p, i in zip(ARMORIES, armories, strict=True)}
         )

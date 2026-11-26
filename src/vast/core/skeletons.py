@@ -143,7 +143,7 @@ class Skeletons:
             acts.append(Action("Finish activation"))
             if unit=="Slashy" and not self.boost and stability:
                 acts.append(Action("Strengthen Slashy"))
-            if unit=="Casty" and stability and sum(t["Cackling skulls"] for t in s.tokens.values())<2:
+            if unit=="Casty" and stability and self.game.available("Cackling skulls"):
                 acts.extend(Action("Casty",v) for v in self.neighbors(loc) if v not in self.ring)
             if unit=="Screamy" and stability and self.screams < 1+int("Banner" in self.equipped):
                 nearby=set(self.neighbors(loc))|{loc}
@@ -178,6 +178,7 @@ class Skeletons:
     def move(self, dest):
         s = self.s
         unit = self.command or self.active
+        previous = s.figures.get(unit)
         self.origin = self.position(unit)
         self.place(unit,dest)
         s.stats["Moves left"] -= 1
@@ -190,6 +191,7 @@ class Skeletons:
         self.forced = p is not None and any(q==p and (n in ("Paladin","Giant Spider","Sorcerer") or n.startswith("Poltergeist")) for n,q in s.figures.items())
         if stop or self.forced or not s.stats["Moves left"]:
             self.finish_move()
+        self.game.trigger_skittish(previous, p)
 
     def finish_move(self):
         if self.command:
@@ -236,12 +238,16 @@ class Skeletons:
             stats["Stability"] -= 1
             s.tokens.setdefault(practice.point(v),Counter())["Cackling skulls"] += 1
         elif name=="Loot":
-            s.tokens[s.figures[unit]]["Treasure"] -= 1
+            space = s.figures[unit]
+            s.tokens[space]["Treasure"] -= 1
+            self.game.return_unattached_curses(space)
             stats["Stability"] += 2
             s.used.add("Loot")
             self.next()
         elif name=="Retreat":
+            previous = s.figures.get(unit)
             self.place(unit,self.origin)
+            self.game.trigger_skittish(previous, s.figures.get(unit))
             self.next()
         elif name in ("Strike","Ranged Strike"):
             ranged = name=="Ranged Strike"
@@ -261,6 +267,7 @@ class Skeletons:
             if hit and v!="Paladin":
                 if v.startswith("Poltergeist"):
                     del s.figures[v]
+                    self.game.return_unattached_curses(p)
                 elif v.startswith("Egg"):
                     del s.figures[v]
                     s.tokens.setdefault(p,Counter()).pop("Blood",None)
@@ -275,7 +282,9 @@ class Skeletons:
                 if not victim["Health"]:
                     self.game.winner = "skeletons"
             elif self.forced:
+                previous = s.figures.get(unit)
                 self.place(unit,self.origin)
+                self.game.trigger_skittish(previous, s.figures.get(unit))
             if not ranged:
                 self.spawn(unit,True)
             self.next()

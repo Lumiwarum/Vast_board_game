@@ -2,6 +2,7 @@
 from collections import Counter
 
 from . import practice
+from .decks import draw_cards
 from .state import Action, EDGES, Tile, at
 from .tile_faces import BY_ID, rotated
 
@@ -21,6 +22,7 @@ class Crusade:
         rng.shuffle(self.favors)
         rng.shuffle(self.treasures)
         self.discards = []
+        self.treasure_discards = []
         self.favor_names = set(self.favors)
 
     @property
@@ -49,19 +51,8 @@ class Crusade:
                 if tokens[kind]:
                     tokens[kind] -= 1
         s.phase = "combat" if s.tiles[destination].lit else "orient"
-        if destination != self.origin and s.figures.get("Warlock") == destination and self.flee_tiles():
-            self.after_flee = s.phase
-            s.phase = "skittish"
-            self.owner = "warlock"
-            self.game.covered = True
+        self.game.trigger_skittish(self.origin, destination)
         self.advance()
-
-    def flee_tiles(self):
-        candidates = [p for p in practice.ALL_SPACES if practice.distance(self.pos, p) >= 2
-                      and (p not in self.s.tiles or not self.s.tiles[p].lit
-                           or self.s.tiles[p].face in ("Pit", "Starting pit"))]
-        nearest = min((practice.distance(self.pos,p) for p in candidates), default=0)
-        return [p for p in candidates if practice.distance(self.pos,p) == nearest]
 
     def angles(self):
         tile = self.s.tiles[self.pos]
@@ -91,12 +82,7 @@ class Crusade:
         return priority or remaining, bool(priority and self.origin != self.pos)
 
     def draw_favors(self):
-        if len(self.favors) < 3:
-            self.rng.shuffle(self.discards)
-            self.favors.extend(self.discards)
-            self.discards.clear()
-        self.favor_offer = self.favors[:3]
-        del self.favors[:3]
+        self.favor_offer = draw_cards(self.favors, self.discards, self.rng, 3)
 
     def grit(self, amount, reason):
         stats = self.s.stats
@@ -113,15 +99,15 @@ class Crusade:
 
     def advance(self):
         s = self.s
-        while not self.favor_offer and not self.game.winner:
+        while not self.favor_offer and not self.game.winner and not self.game.skittish:
             if s.phase == "combat" and not self.targets()[0]:
                 s.phase = "shrine" if s.tiles[self.pos].face == "Shrine" else "treasures"
             elif s.phase == "treasures":
                 tokens = s.tokens.get(self.pos, Counter())
                 if tokens["Treasure"]:
                     tokens["Treasure"] -= 1
-                    self.treasure_offer = self.treasures[:2]
-                    del self.treasures[:2]
+                    self.game.return_unattached_curses(self.pos)
+                    self.treasure_offer = draw_cards(self.treasures, self.treasure_discards, self.rng, 2)
                     if self.treasure_offer:
                         s.phase = "offer treasure"
                         self.owner = "manor"
@@ -139,8 +125,6 @@ class Crusade:
         s = self.s
         if self.game.covered:
             return [Action("Begin turn")]
-        if s.phase == "skittish":
-            return [Action("Flee", practice.address(p)) for p in self.flee_tiles()]
         if s.phase == "place spiderlings":
             return [Action("Place Spiderling", practice.address(at(self.chain_end, d)))
                     for d in EDGES if at(self.chain_end, d) in s.tiles]
@@ -162,7 +146,7 @@ class Crusade:
             return [Action("Offer treasure", c) for c in self.treasure_offer]
         else:
             acts = [Action(n, self.treasure_offer[0]) for n in ("Keep treasure", "Box for 5 Grit")]
-        if s.stats["Hero cubes"] and s.stats["Strength"] < 4:
+        if s.stats["Hero cubes"] > 0 and s.stats["Strength"] < 4:
             acts.append(Action("Prepare"))
         if s.phase in ("combat","attack") and s.stats["Fury"]:
             acts.append(Action("Spend Fury for this Crusade"))
@@ -180,15 +164,7 @@ class Crusade:
             if d not in tile.walls and q in practice.ALL_SPACES and q not in s.tiles and self.game.stack:
                 ident = self.game.stack.pop()
                 s.tiles[q] = Tile(BY_ID[ident].face, False, tile_id=ident)
-        if tile.face in ("Treasure", "Blood"):
-            s.tokens.setdefault(p, Counter())[tile.face] += 1
-        if tile.face == "Poltergeist":
-            name = "Poltergeist"
-            i = 1
-            while name in s.figures:
-                i += 1
-                name = f"Poltergeist {i}"
-            s.figures[name] = p
+        self.game.place_room_piece(p, tile.face)
         s.phase = "combat"
         self.grit(2, "Revealed " + tile.face)
 
@@ -204,13 +180,18 @@ class Crusade:
                                  ("Hit." if hit else "Miss."))
         if not hit:
             if self.origin != self.pos and not n.startswith(("Egg", "Spiderling")):
+                previous = self.pos
                 s.figures["Paladin"] = self.origin
+                self.game.trigger_skittish(previous, self.origin)
                 self.game.history.append("Retreated to " + practice.address(self.origin) + ".")
                 s.phase = "shrine" if s.tiles[self.pos].face == "Shrine" else "treasures"
             return
-        s.stats["Light"] = min(8-sum(t["Lamp"] for t in s.tokens.values()), s.stats["Light"] + 1)
+        disdain = n in SKELETONS and "Disdain" in self.game.paladin_cards.played
+        if not disdain:
+            self.game.gain("paladin", "Light")
         if n.startswith("Poltergeist"):
             del s.figures[n]
+            self.game.return_unattached_curses(self.pos)
             self.grit(3, "Poltergeist defeated")
         elif n.startswith("Egg"):
             if n in s.figures:
@@ -221,8 +202,7 @@ class Crusade:
             self.grit(5, "Egg destroyed")
         elif n in SKELETONS:
             self.game.skeletons.spawn(n, respawn=True)
-            if "Disdain" in self.game.paladin_cards.played:
-                s.stats["Light"]-=1
+            if disdain:
                 self.grit(3,"Disdain")
         else:
             spider = self.game.players["spider"]
@@ -264,16 +244,6 @@ class Crusade:
             s.phase = "attack"
         elif name == "Resolve encounter":
             self.strike()
-        elif name == "Flee":
-            s.figures["Warlock"] = practice.point(v)
-            stats = self.game.players["warlock"].stats
-            loss = 1 if 4 in self.game.filled_slots else stats["Curses"] // 2
-            stats["Curses"] = max(0, stats["Curses"] - loss)
-            stats["Spells"] = min(9, stats.get("Spells", 0) + 1)
-            self.owner = "paladin"
-            self.game.covered = True
-            s.phase = self.after_flee
-            return
         elif name == "Place Spiderling":
             self.chain_end = practice.point(v)
             ident=1
@@ -291,17 +261,18 @@ class Crusade:
             if name == "Exchange favor":
                 if v in s.hand:s.hand.remove(v)
                 else:self.game.paladin_cards.played.remove(v)
-                self.draw_favors()
                 self.discards.append(v)
+                self.draw_favors()
             if name in ("Gain Fury", "Gain Light"):
                 stat = name.split()[1]
-                s.stats[stat] = min(5 if stat == "Fury" else 8, s.stats[stat] + 1)
+                self.game.gain("paladin", stat)
             s.phase = "treasures"
         elif name == "Keep favor":
             self.game.paladin_cards.played.add(v)
             self.discards.extend(c for c in self.favor_offer if c != v)
             self.favor_offer.clear()
         elif name == "Offer treasure":
+            self.treasure_discards.extend(card for card in self.treasure_offer if card != v)
             self.treasure_offer = [v]
             self.owner = "paladin"
             self.game.covered = True
@@ -310,9 +281,10 @@ class Crusade:
             if name == "Keep treasure":
                 self.game.paladin_cards.played.add(v)
             else:
+                self.game.paladin_cards.box.append(v)
                 if "Dedication" in self.game.paladin_cards.played:
-                    s.stats["Light"]=min(8,s.stats["Light"]+2)
-                    s.stats["Fury"]=min(5,s.stats["Fury"]+2)
+                    self.game.gain("paladin", "Light", 2)
+                    self.game.gain("paladin", "Fury", 2)
                 else:
                     self.grit(5, "Treasure boxed")
             self.treasure_offer.clear()

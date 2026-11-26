@@ -80,9 +80,11 @@ class TableTests(unittest.TestCase):
                 act("Finish spell")
                 act("Move Giant Spider", "C4")
             elif role == "manor":
-                act("Skip walls")
-                act("Move Wraith", "B4")
-                act("Move Wraith", "C4")
+                act("Place Wraith", "D5")
+                act("Assign Omen", "Move Wraith")
+                act("Start powers")
+                act("Move Wraith", "D4")
+                act("Move Wraith", "D3")
             else:
                 act("Continue to magic actions")
                 act("Syphon")
@@ -114,3 +116,28 @@ class TableTests(unittest.TestCase):
         action("Crusade","C7")
         action("Orient room","90")
         assert state["phase"]=="combat"
+
+    def test_debug_next_turn_is_opt_in_atomic_and_undoable(self):
+        route = "/api/match/debug-next-turn"
+        state = self.request("/api/match")
+        payload = {"revision": state["revision"], "role": "paladin"}
+        with self.assertRaises(HTTPError) as disabled:
+            self.request(route, payload)
+        self.assertEqual(disabled.exception.code, 404)
+        self.table.debug = True
+        state = self.request("/api/match/action", {**payload, "action": {"type": "Begin turn"}})
+        self.assertTrue(state["debugNextTurn"])
+        advanced = self.request(route, {"revision": state["revision"], "role": "paladin"})
+        self.assertEqual((advanced["role"], advanced["round"], advanced["covered"]), ("paladin", 2, True))
+        restored = self.request("/api/match/undo", {"revision": advanced["revision"]})
+        self.assertEqual(restored["stats"], state["stats"])
+        self.assertEqual(restored["round"], 1)
+        pending = self.request("/api/match/action", {
+            "revision": restored["revision"], "role": "paladin",
+            "action": {"type": "Crusade", "value": "C7"},
+        })
+        self.assertFalse(pending["debugNextTurn"])
+        with self.assertRaises(HTTPError) as unavailable:
+            self.request(route, {"revision": pending["revision"], "role": "paladin"})
+        self.assertEqual(unavailable.exception.code, 400)
+        self.assertEqual(self.request("/api/match"), pending)

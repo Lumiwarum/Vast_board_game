@@ -1,6 +1,7 @@
 """Form-dependent power card decisions for the live Spider."""
 from collections import Counter
 from . import practice
+from .decks import draw_cards
 from .state import Action, EDGES, Tile, at
 from .tile_faces import BY_ID, rotated
 from .visibility import visible_spaces
@@ -16,6 +17,11 @@ class Spider:
         self.remaining=0
         self.seen=set()
         self.target=None
+        self.deck = ["Eyes", "Fangs", "Webs"] * 4
+        self.discard = []
+        rng = game.crusade.rng
+        rng.shuffle(self.deck)
+        game.players["spider"].hand = draw_cards(self.deck, self.discard, rng, 3)
 
     @property
     def s(self):
@@ -32,6 +38,14 @@ class Spider:
         self.moves={}
         self.crossed=False
         self.s.phase="terror" if self.game.round==1 else "form"
+
+    def discard_power(self, card):
+        self.s.hand.remove(card)
+        self.discard.append(card)
+
+    def redraw(self):
+        self.discard.extend(self.s.hand)
+        self.s.hand = draw_cards(self.deck, self.discard, self.game.crusade.rng, self.s.stats["Spirit"])
 
     def spaces(self):
         figures=self.figures()
@@ -55,7 +69,7 @@ class Spider:
             for p in self.spaces():
                 if self.pending=="Eyes" and not s.tiles[p].lit:
                     result.append(Action("Reveal with Eyes",practice.address(p)))
-                if self.pending=="Webs" and s.tokens.get(p,Counter())["Web"]<3 and sum(t["Web"] for t in s.tokens.values())<10:
+                if self.pending=="Webs" and s.tokens.get(p,Counter())["Web"]<3 and self.game.available("Web"):
                     result.append(Action("Weave Web",practice.address(p)))
                 if self.pending=="Fangs":
                     result.extend(Action("Bite",n) for n,q in s.figures.items() if q==p and
@@ -132,7 +146,7 @@ class Spider:
             self.transform(self.pending_form, s.figures[v])
         elif name in ("Feed","Scare"):
             if name=="Feed":s.stats["Blood"]-=3
-            else:s.hand.remove(v)
+            else:self.discard_power(v)
             s.stats["Terror"]=min(12,s.stats["Terror"]+1)
             s.used.add(name)
             practice.update_dial(s)
@@ -143,7 +157,7 @@ class Spider:
             self.finished_movers.add(self.active_mover)
             self.active_mover = ""
         elif name.startswith("Cast "):
-            s.hand.remove(v)
+            self.discard_power(v)
             self.pending=name[5:]
             self.seen=set()
             self.remaining= len(set(self.figures().values())) if self.form=="Spiderlings" else 2 if self.form=="Giant Spider" else 1
@@ -160,11 +174,9 @@ class Spider:
                 if d not in tile.walls and q in practice.ALL_SPACES and q not in s.tiles and self.game.stack:
                     ident=self.game.stack.pop()
                     s.tiles[q]=Tile(BY_ID[ident].face,False,tile_id=ident)
-            if tile.face in ("Blood","Treasure"):
-                s.tokens.setdefault(p,Counter())[tile.face]+=1
-                if tile.face=="Blood":s.stats["Blood"]+=1
-            if tile.face=="Poltergeist":
-                s.figures["Poltergeist "+str(self.game.revision)]=p
+            self.game.place_room_piece(p, tile.face)
+            if tile.face == "Blood":
+                self.game.gain("spider", "Blood")
             self.seen.add(p)
             self.target=None
             self.finish_effect()
@@ -176,8 +188,10 @@ class Spider:
         elif name=="Bite":
             p=s.figures[v]
             if v in self.game.skeletons.order:self.game.skeletons.spawn(v,True)
-            elif v!="Paladin":del s.figures[v]
-            s.stats["Blood"]=min(15,s.stats["Blood"]+1)
+            elif v!="Paladin":
+                del s.figures[v]
+                self.game.return_unattached_curses(p)
+            self.game.gain("spider", "Blood")
             self.seen.add(p)
             self.finish_effect()
         elif name.startswith("Move "):
@@ -192,7 +206,8 @@ class Spider:
             for kind in ("Lamp","Cackling skulls"):
                 if tokens[kind]:tokens[kind]-=1
             self.spend_movement(unit)
+            self.game.trigger_skittish(p, q)
         elif name=="Collect Blood":
             s.tokens[practice.point(v)]["Blood"]-=1
-            s.stats["Blood"]=min(15,s.stats["Blood"]+1)
+            self.game.gain("spider", "Blood")
         elif name=="Escape":self.game.winner="spider"

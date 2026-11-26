@@ -2,7 +2,7 @@
 
 | Status | Question | Evidence needed to close |
 | --- | --- | --- |
-| UNKNOWN | Which regular tile copies have each wall pattern and piece of artwork? | Reconcile printed tiles or a verified digital manifest with the 45-tile inventory on p. 3. |
+| RESOLVED | Which regular tile copies and Armories does the live table use? | The Workshop atlases match the 45 regular tiles and four Armories from rulebook p. 3. The local mapping records the Workshop cells and preserves each face type and upright wall mask. |
 | UNKNOWN | Do official errata alter the ordering of simultaneous forced attacks, token removal, a Skittish reaction or shapeshifting? | Read the relevant designer rulings, then test interactions with multiple eligible targets. |
 | UNKNOWN | If too few Dark tiles remain to fill several newly exposed crypts, who chooses the order? | Verify the rule or prove the situation unreachable for the supported layout and content. |
 | UNKNOWN | Which printed exceptions affect the first full multi-role turn? | Audit the five setup sheets, face-up starting cards and applicable errata together before extending play. |

@@ -1,0 +1,13 @@
+{
+  "source": "Tabletop Simulator Workshop 1226877155, retail setup in rulebook p. 3",
+  "rooms": [
+    "sheet-1-10", "sheet-3-02", "sheet-3-01", "sheet-1-09", "sheet-1-07", "sheet-1-08", "sheet-7-02",
+    "sheet-7-01", "sheet-5-07", "sheet-5-08", "sheet-5-09", "sheet-3-09", "sheet-3-06", "sheet-3-04",
+    "sheet-3-15", "sheet-3-07", "sheet-3-05", "sheet-3-08", "sheet-5-10", "sheet-5-11", "sheet-7-03",
+    "sheet-7-06", "sheet-5-05", "sheet-5-06", "sheet-1-11", "sheet-1-12", "sheet-5-01", "sheet-3-10",
+    "sheet-3-11", "sheet-7-04", "sheet-5-13", "sheet-1-14", "sheet-1-13", "sheet-3-14", "sheet-5-04",
+    "sheet-5-12", "sheet-3-12", "sheet-3-13", "sheet-7-05", "sheet-5-14", "sheet-5-15", "sheet-1-15",
+    "sheet-5-02", "sheet-5-03", "sheet-3-03"
+  ],
+  "armories": ["sheet-1-03", "sheet-1-04", "sheet-1-05", "sheet-1-06"]
+}

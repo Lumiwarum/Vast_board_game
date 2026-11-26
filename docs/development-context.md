@@ -1,17 +1,6 @@
 # Current live prototype
 
-The main user workflow is Start Game.cmd or python play.py --port 8784, followed by the localhost page. Both launch the original relay rules. Use python play.py --prototype for the earlier live rules. Start Game.cmd selects an available port and opens the browser. play.html opens the older offline practice positions and offers a link to the server. Existing running servers retain imported Python code, so restart the server after engine edits. A server restart creates a fresh match.
-
-## Original relay rules
-
-D5, D6 and D7 are public relays. Each faction's marks coexist and stay on the board, including after a combat defeat. Placing its third mark wins immediately.
-
-- The Paladin spends one hero cube on the relay they occupy to add a lantern and gain one Defense for the turn.
-- The Skeletons spend one Stability to bind the active Skeleton's relay and send that Skeleton to the south grounds, ending its activation. Once per turn an active Skeleton on the grounds can spend one Stability to emerge at a vacant relay it has yet to bind. This spends the activation's movement.
-- The Spider spends one movement from an eligible figure on a relay to spin a tether. Spiderlings follow their normal sequential movement rules.
-- A defeated Paladin regroups at D7 with four Health. A defeated Spider regroups with five Spiderlings in reserve as the Giant Spider at D4, or at D7 if the Paladin is at D4.
-
-These rules are implemented in core/relay.py. tests/test_relay.py plays each route through the live HTTP API from a fresh match. The relay rules have their own design reference here. The retail ledger continues to track the earlier rules.
+The main user workflow is Start Game.cmd or python play.py --port 8784, followed by the localhost page. Start Game.cmd selects an available port and opens the browser. play.html opens the older offline practice positions and offers a link to the server. Existing running servers retain imported Python code, so restart the server after engine edits. A server restart creates a fresh match.
 
 ## Engine and UI ownership
 
@@ -37,9 +26,17 @@ The UI sends the current decision owner and revision. The owner can differ from 
 
 The server snapshots a successful decision's preceding Match with deepcopy, including its random generator state, and Undo restores it with a new revision. Reset clears Undo history. Both match and history currently live in process memory.
 
+Start Game.cmd enables **Debug: Next turn for this faction**. For a direct Python launch, add `--debug`. It ends the active turn and passes the intervening seats using normal turn transitions. A passed Spider keeps its current form. Required decisions block the control, and one Undo reverses the whole advance.
+
 ## Current limits
 
-This is an evolving prototype. Manor and Warlock remain simplified. Spider still needs additional spells, eggs and complete reactions. Skeleton gear coverage varies by card. Paladin cards have implementation paths but still need a complete rules audit, especially nested interruptions, optional replacement effects and Grit loss thresholds. Power hand redraw currently samples a temporary distribution.
+This is an evolving prototype. Manor and Warlock remain simplified. Spider still needs additional spells, eggs and complete reactions. Skeleton gear coverage varies by card. Paladin cards have implementation paths but still need a complete rules audit, especially nested interruptions, optional replacement effects and Grit loss thresholds.
+
+Shared component supply is derived from the board, faction counters, and pieces held in Warlock domination slots. The Warlock board shows the occupied slots.
+
+The live Manor starts by choosing the Wraith's initial tile, then assigns up to three Omens to its five power tracks. `core/manor.py` runs funded powers in printed order. Shift and Swap carry the pieces, clear edge markers, and queue tile facings through the shared orientation contract. If a Shift carries an enemy onto the Warlock's space, Skittish runs before the pending orientation resumes. Dark tiles remain concealed when moved. The Ritual hand control still uses the prototype ritual. The retail ritual deck, Portent awards, and the end-of-turn treasure and ritual draw track remain pending.
+
+Live Favor, Treasure, and Spider Power draws use the same refill rule. The engine reshuffles that deck's discard pile only when a draw reaches an empty deck. The Spider draws from 12 physical cards. Boxed cards remain outside the discard piles.
 
 ## Verification
 

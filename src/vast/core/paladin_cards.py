@@ -44,15 +44,16 @@ class PaladinCards:
             acts.append(Action("Finish Sprint"))
             acts.extend(Action("Sprint step",practice.address(at(p,d))) for d in EDGES
                         if self.open(p,d) and s.tiles[at(p,d)].lit and not self.forced(at(p,d)))
-            if s.stats["Hero cubes"] and s.stats["Strength"]<4:acts.append(Action("Prepare"))
-        elif not self.game.crusade.active and s.stats["Hero cubes"] and any(
+            if s.stats["Hero cubes"] > 0 and s.stats["Strength"]<4:acts.append(Action("Prepare"))
+        elif not self.game.crusade.active and s.stats["Hero cubes"] > 0 and any(
                 self.open(p,d) and s.tiles[at(p,d)].lit and not self.forced(at(p,d)) for d in EDGES):
             acts.append(Action("Start Sprint"))
+        breaches = self.walls(p) if self.game.available("Breach") else []
         if "Vigor" in self.played and s.stats["Fury"]:
-            acts.extend(Action("Vigor breach",d) for d in self.walls(p))
+            acts.extend(Action("Vigor breach",d) for d in breaches)
         if "Magic Mace" in self.played and "Magic Mace" not in s.used:
-            acts.extend(Action("Magic Mace breach",d) for d in self.walls(p))
-        if "Conjure" in self.played and "Conjure" not in s.used:
+            acts.extend(Action("Magic Mace breach",d) for d in breaches)
+        if "Conjure" in self.played and "Conjure" not in s.used and self.game.available("Force Wall"):
             acts.extend(Action("Conjure",d) for d in EDGES if self.open(p,d))
         if "Divination" in self.played and s.stats["Light"]:
             acts.extend(Action("Divination",practice.address(q)) for q,t in s.tiles.items() if not t.lit)
@@ -124,6 +125,7 @@ class PaladinCards:
             if tokens["Web"]:self.sprint=0
             for k in ("Web","Blood","Cackling skulls"):
                 if tokens[k]:tokens[k]-=1
+            self.game.trigger_skittish(p, q)
         elif name.endswith("breach"):
             if name.startswith("Vigor"):s.stats["Fury"]-=1
             else:s.used.add("Magic Mace")
@@ -131,6 +133,7 @@ class PaladinCards:
             edge=practice.boundary(p,q)
             if edge in s.forces:s.forces.remove(edge)
             else:
+                s.tokens.setdefault(p, Counter())["Breach " + v] += 1
                 s.tiles[p].walls=s.tiles[p].walls.replace(v,"")
                 if q in s.tiles:
                     s.tiles[q].walls=s.tiles[q].walls.replace({"N":"S","S":"N","E":"W","W":"E"}[v],"")
@@ -146,11 +149,10 @@ class PaladinCards:
             tile=s.tiles[q]
             tile.rotation=tile.art_rotation=int(v)
             tile.walls=rotated(BY_ID[tile.tile_id].walls,int(v)) if tile.tile_id else rotated("N",int(v))
-            s.forces={edge for edge in s.forces if q not in edge}
+            self.game.remove_wall_markers(q)
             if kind=="Divination":
                 tile.lit=True
-                if tile.face in ("Treasure","Blood"):s.tokens.setdefault(q,Counter())[tile.face]+=1
-                if tile.face=="Poltergeist":s.figures["Poltergeist "+str(self.game.revision)]=q
+                self.game.place_room_piece(q, tile.face)
             self.expand(q)
             self.pending=None
         elif name=="Pillar of Light":
@@ -164,7 +166,7 @@ class PaladinCards:
             self.game.crusade.draw_favors()
             self.pending=("Prayer Beads",p)
         elif name=="Prayer reward":
-            s.stats[v]=min(5 if v=="Fury" else 8,s.stats[v]+2)
+            self.game.gain("paladin", v, 2)
             self.pending=None
         else:
             s.stats["Light"]-=1
@@ -176,6 +178,5 @@ class PaladinCards:
                 if "Pathfinder" in self.played:self.pending=("Pathfinder",q)
 
     def start(self):
-        stats=self.game.board.stats
-        if "Halo" in self.played:stats["Light"]=min(8,stats["Light"]+1)
-        if "Holy Symbol" in self.played:stats["Fury"]=min(5,stats["Fury"]+1)
+        if "Halo" in self.played:self.game.gain("paladin", "Light")
+        if "Holy Symbol" in self.played:self.game.gain("paladin", "Fury")
