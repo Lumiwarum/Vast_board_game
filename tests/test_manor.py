@@ -41,6 +41,9 @@ def test_omens_fund_ordered_optional_powers_and_clear_next_turn():
     assert m.board.phase == "wraith" and m.manor.remaining["wraith"] == 3
     take(m, "Skip power", "Move Wraith")
     assert m.board.phase == "ritual"
+    take(m, "Pass ritual")
+    treasure = next(a for a in m.options() if a.type == "Place Treasure")
+    take(m, treasure.type, treasure.value)
     m.debug_next_turn("manor")
     take(m, "Begin turn")
     assert m.board.phase == "omen assignment" and m.observe()["unassignedOmens"] == 3
@@ -55,13 +58,8 @@ def test_reveal_orientation_and_spooky_are_required_private_choices():
         take(m, "Reveal tile", "D7")
     take(m, "Reveal tile", "C7")
     state = m.observe()
-    orientation = state["orientation"]
-    assert state["rooms"]["C7"] == "Dark" and orientation["face"] == "Poltergeist"
-    assert orientation["action"] == "Orient Manor tile"
+    assert "orientation" not in state and state["rooms"]["C7"] == "Poltergeist"
     assert "End turn" not in {action.type for action in m.options()}
-    angle = next(iter(orientation["walls"]))
-    take(m, orientation["action"], angle)
-    assert m.board.tiles[point("C7")].walls == orientation["walls"][angle]
     assert all(a.type == "Place revealed Poltergeist" for a in m.options())
     take(m, "Place revealed Poltergeist", "C7")
     assert m.board.figures["Poltergeist"] == point("C7") and m.board.phase == "ritual"
@@ -92,9 +90,7 @@ def test_shift_carries_pieces_and_pauses_for_skittish_before_orientation():
     flee = next(iter(m.options()))
     take(m, flee.type, flee.value)
     take(m, "Begin turn")
-    assert m.observe()["orientation"]["space"] == "C5"
-    orientation = next(iter(m.options()))
-    take(m, orientation.type, orientation.value)
+    assert "orientation" not in m.observe()
     assert m.board.phase == "ritual"
 
 
@@ -102,6 +98,7 @@ def test_swap_carries_both_tiles_and_their_contents():
     m = opening()
     s = m.board
     left, right = point("D4"), point("E4")
+    s.figures["Warlock"] = right
     left_tile, right_tile = s.tiles[left], s.tiles[right]
     s.tokens[left] = Counter(Blood=1)
     s.tokens[right] = Counter(Treasure=1, Curse=2)
@@ -114,16 +111,15 @@ def test_swap_carries_both_tiles_and_their_contents():
     assert s.tiles[left] is right_tile and s.tiles[right] is left_tile
     assert s.tokens[left]["Curse"] == 2 and s.tokens[right]["Blood"] == 1
     assert s.figures["Warlock"] == left and s.figures["Giant Spider"] == right
-    assert not m.skittish and m.observe()["orientation"]["space"] == "E4"
-    orient = next(iter(m.options()))
-    take(m, orient.type, orient.value)
+    assert not m.skittish and "orientation" not in m.observe()
     assert m.board.phase == "ritual"
 
 
-def test_rotate_both_tiles_requires_two_facings_and_keeps_pieces_in_place():
+def test_rotate_both_tiles_completes_automatic_facings_and_keeps_pieces_in_place():
     m = opening()
     s = m.board
     left, right = point("D4"), point("E4")
+    s.figures["Warlock"] = right
     s.tiles[right].lit = True
     wall = boundary(left, right)
     s.forces.add(wall)
@@ -133,12 +129,8 @@ def test_rotate_both_tiles_requires_two_facings_and_keeps_pieces_in_place():
     take(m, "Rotate both tiles", "E4")
     assert s.figures["Warlock"] == right and s.figures["Giant Spider"] == left
     assert wall not in s.forces and not m.skittish
-    for target in ("D4", "E4"):
-        preview = m.observe()["orientation"]
-        assert preview["space"] == target and Action("End turn") not in m.options()
-        angle = next(iter(preview["walls"]))
-        take(m, preview["action"], angle)
-        assert s.tiles[point(target)].walls == preview["walls"][angle]
+    assert "orientation" not in m.observe()
+    assert not m.manor.orient
     assert s.phase == "ritual"
 
 

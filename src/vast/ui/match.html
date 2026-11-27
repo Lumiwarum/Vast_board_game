@@ -36,7 +36,7 @@
 <p>Five-player prototype. Choose an action, resolve its highlighted choices, and keep playing until you select End turn.</p>
 <small id="build"></small><h2 id="turn"></h2><p id="status" role="status"></p>
 <section id="cover" hidden><button class="primary" id="begin">Begin my turn</button></section>
-<main id="table" hidden><section><h3 id="boardTitle">Manor</h3><p id="mapHint" aria-live="polite"></p><div id="preview"></div><div id="manorMap"><div id="board"></div><div id="grounds"></div></div><p id="walls"></p></section><aside>
+<main id="table" hidden><section><h3 id="boardTitle">Manor</h3><p id="mapHint" aria-live="polite"></p><div id="mapChoices" aria-label="Actions for selected space"></div><div id="preview"></div><div id="manorMap"><div id="board"></div><div id="grounds"></div></div><p id="walls"></p></section><aside>
 <section><h3 id="sheetTitle"></h3><div id="sheetFrame"><img id="sheet" alt=""><div id="slots"></div></div><button id="enlarge">Enlarge board</button><h3 id="phase"></h3><p id="goal"></p><p id="stats"></p><small id="supplies"></small><div id="manorPlan"></div><p id="hand"></p><div id="march"></div><div id="choices"><div id="action" aria-label="Faction actions"></div><div id="directChoices"></div><label id="targetLabel" hidden>Choice <select id="target"></select></label><div class="controls"><button class="primary" id="apply" hidden>Apply</button><div id="finishActions"></div><button id="end">End turn</button></div></div></section>
 <section><h3>Recent actions</h3><ol id="history"></ol></section></aside><section id="cardShelf"><h2>Cards</h2><div id="cards" aria-label="Current cards"></div></section></main>
 <dialog id="selection"><h2 id="selectionTitle"></h2><div id="selectionOptions"></div><button id="closeSelection">Back</button></dialog><dialog id="zoom"><button id="closeZoom">Close</button><img id="fullSheet" alt="Enlarged faction board"></dialog>
@@ -54,17 +54,69 @@ const printedSlots = {
 };
 const roomArt={Pit:'sheet-1-07.png',Entrance:'tile-entrance.png',Shrine:'sheet-7-01.png',Dark:'sheet-back-dark.png'};
 let selected='',wallStart='';
-function markedCell(key,values){
- const direct=values.find(a=>a.value===key);
- if(direct)return ()=>send(direct.type,direct.value);
- const edges=values.filter(a=>/^[A-G][1-7]-[A-G][1-7]$/.test(a.value));
- if(wallStart){
-   const edge=edges.find(a=>a.value.split('-').includes(wallStart)&&a.value.split('-').includes(key)&&key!==wallStart);
-   if(edge)return ()=>send(edge.type,edge.value);
-   if(key===wallStart)return ()=>{wallStart='';targets()};
- }else if(edges.some(a=>a.value.split('-').includes(key))){
-   return ()=>{wallStart=key;targets()};
+const cardControls=new Set();
+const cardActionNames={
+ Armor:['Use Armor'], 'Fire Brand':['Use Fire Brand'], 'Prayer Beads':['Use Prayer Beads','Prayer reward'],
+ 'Pillar of Light':['Pillar of Light'], Conjure:['Conjure'], Divination:['Divination'],
+ Pathfinder:['Pathfinder','Rotate Pathfinder'], Vigor:['Vigor breach'], 'Magic Mace':['Magic Mace breach'],
+ Illuminate:['Illuminate place lamp','Illuminate remove web'],
+ Casty:['Casty'], Screamy:['Command Skeleton'], Slashy:['Strengthen Slashy'], Stabby:['Use Stabby'],
+ Shooty:['Ranged Strike'], Fetish:['Ranged Strike'], 'Ash Staff':['Ash Staff'],
+ Runestone:['Runestone'], 'Bomb Bag':['Bomb Bag breach','Bomb Bag Pit'], 'Blight Arrow':['Blight Arrow'],
+ Poison:['Use Poison']
+};
+function boardKeys(action){
+ const {type,value}=action;
+ const location=value.split(' | ')[0];
+ if(/^[A-G][1-7]$/.test(location)||state.grounds?.some(g=>g.id===location))return [location];
+ if(/^[A-G][1-7]-[A-G][1-7]$/.test(value))return value.split('-');
+ if(['Choose opponent','Resolve encounter','Strike','Ranged Strike','Bite','Choose Spiderling','Command Skeleton'].includes(type)){
+   const target=state.figures[value]||(value==='Egg'?state.figures.Paladin:null);
+   return target?[target]:[];
  }
+ if(['Arm','Loot','Bomb Bag Pit'].includes(type)&&state.march?.active){
+   const target=state.figures[state.march.active];
+   return target?[target]:[];
+ }
+ if(/^[NESW]$/.test(value)&&['Vigor breach','Magic Mace breach','Conjure','Blight Arrow'].includes(type)){
+   const origin=state.figures[type==='Blight Arrow'?'Shooty':'Paladin'];
+   if(!/^[A-G][1-7]$/.test(origin||''))return [];
+   const [dx,dy]={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}[value];
+   const target=String.fromCharCode(origin.charCodeAt(0)+dx)+(Number(origin[1])+dy);
+   return /^[A-G][1-7]$/.test(target)?[target]:[];
+ }
+ return [];
+}
+function isEdge(action){return /^[A-G][1-7]-[A-G][1-7]$/.test(action.value)}
+function markedCell(key,values){
+ const matches=values.filter(a=>boardKeys(a).includes(key));
+ if(wallStart){
+   if(key===wallStart)return ()=>{wallStart='';targets()};
+   const edges=matches.filter(a=>isEdge(a)&&boardKeys(a).includes(wallStart));
+   if(edges.length)return ()=>showMapChoices(key,edges);
+ }
+ if(!wallStart&&matches.length)return ()=>showMapChoices(key,matches);
+}
+function showMapChoices(key,actions){
+ const direct=actions.filter(a=>!isEdge(a)||wallStart);
+ const edges=actions.some(isEdge)&&!wallStart;
+ if(direct.length===1&&!edges){send(direct[0].type,direct[0].value);return}
+ if(!direct.length&&edges){wallStart=key;targets();return}
+ const buttons=direct.map(a=>{
+   const button=document.createElement('button');button.className='pick';
+   const target=state.curseTargets?.[a.value];
+   const detail=(a.type==='Assign extra curse'||a.type.startsWith('Dominate ('))&&target
+     ?target.piece+' ('+target.curses+' curses)':a.value===key?'':a.value.replace(key+' | ','');
+   button.textContent=detail?a.type+' · '+detail:a.type;
+   button.onclick=()=>send(a.type,a.value);return button;
+ });
+ if(edges){
+   const button=document.createElement('button');button.className='pick';button.textContent='Choose an edge';
+   button.onclick=()=>{wallStart=key;targets()};buttons.push(button);
+ }
+ el('mapChoices').replaceChildren(...buttons);
+ el('mapHint').textContent='Choose an action for '+key+'.';
+ buttons[0]?.focus();
 }
 function chooseInWindow(name,values){
  const dialog=el('selection');
@@ -75,7 +127,7 @@ function chooseInWindow(name,values){
    if(state.cardArt?.[a.value]){
      const img=document.createElement('img');img.src='/assets/private/'+state.cardArt[a.value];img.alt=a.value;panel.append(img);
    }
-   const card=state.offeredCards?.[a.value]||state.paladinCards?.cards?.[a.value]||state.march?.cards?.[a.value];
+   const card=state.offeredCards?.[a.value]||state.paladinCards?.cards?.[a.value]||state.march?.cards?.[a.value]||state.ritualCards?.[a.value.split(' | ')[0]];
    if(card){const text=document.createElement('p');text.textContent=card.instruction;panel.append(text)}
    const b=document.createElement('button');b.textContent=name==='Exchange favor'?'Discard '+a.value:a.type;
    b.onclick=()=>{dialog.close();send(a.type,a.value)};panel.append(b);return panel;
@@ -85,7 +137,7 @@ function chooseInWindow(name,values){
 function activateAction(name){
  const values=state.actions.filter(a=>a.type===name);
  if(values.length===1&&!values[0].value){send(name);return}
- const onMap=values.some(a=>state.grounds?.some(g=>g.id===a.value)||/^[A-G][1-7](-[A-G][1-7])?$/.test(a.value));
+ const onMap=values.some(a=>boardKeys(a).length);
  if(!onMap&&name!==state.orientation?.action){chooseInWindow(name,values);return}
  selectAction(name);
 }
@@ -94,8 +146,9 @@ function selectAction(name){
 }
 function targets(){
  const s=state;
- const values=s.actions.filter(a=>a.type===selected);
- const onMap=values.some(a=>s.grounds?.some(g=>g.id===a.value)||/^[A-G][1-7](-[A-G][1-7])?$/.test(a.value));
+ const values=s.actions.filter(a=>selected?a.type===selected:boardKeys(a).length);
+ const onMap=values.some(a=>boardKeys(a).length);
+ el('mapChoices').replaceChildren();
  el('target').replaceChildren(...(onMap?[]:values.map(a=>new Option(selected===s.orientation?.action&&s.orientation?s.orientation.face+' / '+a.value+' degrees / walls '+(s.orientation.walls[a.value]||'none'):a.value,a.value))));
  el('preview').replaceChildren();
  if(s.orientation){
@@ -125,7 +178,12 @@ function targets(){
      el('directChoices').append(b);
    }
  }
- el('mapHint').textContent=onMap?(selected==='Place force wall'?(wallStart?'Choose the neighboring tile. Select '+wallStart+' again to cancel.':'Choose either tile bordering the wall.'):'Choose a highlighted tile for '+selected+'.'):'';
+ el('mapHint').textContent=wallStart?'Choose the other highlighted space, or select '+wallStart+' again to cancel.':
+   onMap?(selected?'Choose a highlighted space for '+selected+'.':'Select a highlighted space or piece to act.'):'';
+ if(selected&&onMap&&!s.orientation){
+   const all=document.createElement('button');all.className='pick';all.textContent='Show all map actions';
+   all.onclick=()=>selectAction('');el('mapChoices').append(all);
+ }
  for(const button of document.querySelectorAll('[data-action]'))button.setAttribute('aria-pressed',String(button.dataset.action===selected));
  for(const cell of document.querySelectorAll('#board .cell, #grounds button')){
    const activate=markedCell(cell.dataset.key,values);
@@ -137,12 +195,13 @@ function render(){
  el('build').textContent=s.build||'';
  if(s.mode!=='prototype'){el('status').textContent='This server is running the older endgame. Use Start Game.cmd in the game folder to open the round-one prototype.';el('begin').disabled=true;return}
  wallStart='';
+ cardControls.clear();
  el('undo').disabled=!s.canUndo;
  el('debugNext').hidden=!('debugNextTurn' in s);
  el('debugNext').disabled=!s.debugNextTurn;
  el('turn').textContent=s.winner?s.winner.toUpperCase()+' wins':('Round '+s.round+' / '+(s.covered?'Pass the laptop to ':'')+s.role.toUpperCase());
  el('cover').hidden=!s.covered;el('table').hidden=s.covered;
- if(s.covered){el('cards').replaceChildren();selected='';el('directChoices').replaceChildren();el('finishActions').replaceChildren();el('grounds').replaceChildren();el('march').replaceChildren();el('slots').replaceChildren();el('preview').replaceChildren();el('board').replaceChildren();el('history').replaceChildren();el('stats').textContent=el('hand').textContent='';el('action').replaceChildren();el('target').replaceChildren();return}
+ if(s.covered){el('cards').replaceChildren();selected='';el('directChoices').replaceChildren();el('mapChoices').replaceChildren();el('finishActions').replaceChildren();el('grounds').replaceChildren();el('march').replaceChildren();el('slots').replaceChildren();el('preview').replaceChildren();el('board').replaceChildren();el('history').replaceChildren();el('stats').textContent=el('hand').textContent='';el('action').replaceChildren();el('target').replaceChildren();return}
  const sheetRole=s.role==='spider'?(s.figures.Sorcerer?'sorcerer':s.figures['Giant Spider']?'spider':'spiderlings'):s.role;
  const hasBoard=s.playerBoardArt?.includes(sheetRole);
  el('sheetTitle').textContent=s.role+' player board';
@@ -154,7 +213,7 @@ function render(){
  paladin:'Defeat five Spiderlings by hitting the Spider during Crusades. Use Prepare and Fury to raise attack strength.',
  skeletons:'Activate each Skeleton in March Order. Move onto an Armory and choose Arm to draw gear.',
  spider:'Reach 12 Terror and escape south from D7 as the Giant Spider with movement remaining.',
- manor:'Reach 14 Seals. The prototype ritual needs six clear steps in a straight line from the Wraith.',
+ manor:'Reach 14 Seals by completing rituals from your hand.',
  warlock:'Fill all five slots. Syphon near figures, then distribute curses across your network at the start of your next turn.'
  }[s.role];
  if(s.orientation)el('goal').textContent=s.orientation.face+' at '+s.orientation.space+'. Click a facing to orient the room.';
@@ -261,6 +320,14 @@ function render(){
    for(const a of s.actions.filter(a=>a.value===name&&['Offer treasure','Keep treasure','Box for 5 Grit','Keep favor','Play card','Cast Eyes','Cast Fangs','Cast Webs','Scare'].includes(a.type))){
      const button=document.createElement('button');button.textContent=a.type;
      button.onclick=()=>send(a.type,a.value);panel.append(button);
+     cardControls.add(a.type);
+   }
+   for(const type of cardActionNames[name]||[]){
+     if(!s.actions.some(a=>a.type===type))continue;
+     if(s.march&&['Shooty','Casty','Stabby','Slashy','Screamy'].includes(name)&&s.march.active!==name&&type!=='Use Stabby')continue;
+     if(name==='Fetish'&&s.march?.active!=='Casty')continue;
+     const button=document.createElement('button');button.textContent=type;
+     button.onclick=()=>activateAction(type);panel.append(button);cardControls.add(type);
    }
    destination.append(panel);
  }
@@ -270,9 +337,8 @@ function render(){
    summary.textContent='Ritual hand ('+s.ritualHand.length+')';
    const hand=document.createElement('div');hand.className='referenceCards';
    for(const name of s.ritualHand){
-     const current=name===s.ritualCard;
-     showCard(name,current?{instruction:'Trace six clear spaces in a straight line from the Wraith.'}:{},'In hand',hand);
-     const directions=current?s.actions.filter(a=>a.type==='Perform ritual'):[];
+     showCard(name,s.ritualCards[name],'In hand',hand);
+     const directions=s.actions.filter(a=>a.type==='Perform ritual'&&a.value.startsWith(name+' | '));
      if(directions.length){
        details.open=true;
        const button=document.createElement('button');
@@ -283,8 +349,7 @@ function render(){
    }
    details.append(summary,hand);el('cards').append(details);
  }
- const reference=(s.warlockCards||(s.role==='manor'&&!s.offeredCards
-   ?Array.from({length:13},(_,i)=>'Ritual '+(i+1)):[])).filter(name=>s.cardArt?.[name]);
+ const reference=(s.warlockCards||[]).filter(name=>s.cardArt?.[name]);
  if(reference.length){
    const details=document.createElement('details'),summary=document.createElement('summary');
    summary.textContent=s.role==='manor'?'Ritual card art':'Spell card art';
@@ -336,7 +401,7 @@ function render(){
    b.onclick=()=>send(a.type,a.value);return b;
  }));
  const names=[...new Set(s.actions.map(a=>a.type))].filter(n=>n!=='End turn'&&!finishing.some(a=>a.type===n));
- el('action').replaceChildren(...names.map(name=>{
+ el('action').replaceChildren(...names.filter(name=>!cardControls.has(name)&&!s.actions.some(a=>a.type===name&&boardKeys(a).length)).map(name=>{
    const b=document.createElement('button');b.className='pick';b.textContent=name;b.dataset.action=name;
    b.onclick=()=>activateAction(name);return b;
  }));
@@ -356,11 +421,11 @@ function render(){
      addPiece(marker,piece.kind,piece.name);el('slots').append(marker);
    });
  }
- selectAction(names.includes('Resolve encounter')?'Resolve encounter':names.includes('Choose opponent')?'Choose opponent':s.orientation?s.orientation.action:names.includes(selected)?selected:(names.find(n=>['Crusade','Move','Move Wraith','Place Wraith','Reveal tile','Shift tile','Swap tiles','Select tile','Sneak','Dominate','Place force wall'].includes(n))||names[0]||''));
+ selectAction(s.orientation?s.orientation.action:'');
  el('choices').hidden=Boolean(s.winner);el('apply').disabled=!names.length;
  el('end').disabled=!s.actions.some(a=>a.type==='End turn');
  if(el('selection').open)el('selection').close();
- const decision=['Offer treasure','Keep favor','Keep treasure','Choose opponent'];
+ const decision=['Offer treasure','Keep favor','Keep treasure'];
  const mandatory=decision.find(name=>s.actions.some(a=>a.type===name));
  if(mandatory){
    const values=s.actions.filter(a=>a.type===mandatory||(mandatory==='Keep treasure'&&a.type==='Box for 5 Grit'));

@@ -12,10 +12,16 @@ def test_power_redraw_cycles_through_twelve_physical_cards():
     m.act("spider", Action("Begin turn"))
     sp = m.spider
     m.act("spider", Action("Finish Terror phase"))
-    card = m.board.hand[0]
-    m.act("spider", Action("Cast Fangs", card))
-    assert sp.discard == [card]
-    m.act("spider", Action("Finish spell"))
+    before = Counter(m.board.hand)
+    with pytest.raises(ValueError):
+        m.act("spider", Action("Cast Fangs", m.board.hand[0]))
+    assert Counter(m.board.hand) == before and not sp.discard
+    m.act("spider", Action("Cast Webs", "Webs"))
+    with pytest.raises(ValueError):
+        m.act("spider", Action("Finish spell"))
+    m.act("spider", Action("Weave Web", "C4"))
+    m.act("spider", Action("Weave Web", "C4"))
+    assert sp.discard == ["Webs"]
     for _ in range(5):
         m.debug_next_turn("spider")
         m.act("spider", Action("Begin turn"))

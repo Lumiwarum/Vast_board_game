@@ -18,6 +18,8 @@ Every pending rotation publishes observation.orientation with face, art, space, 
 
 Current producers are Crusade Orient room, Spider Orient revealed tile, Rotate Divination and Rotate Pathfinder. New faction reveal actions should use this same observation contract. Rotation permission still comes from the relevant rule or card.
 
+The live table commits orientation in the triggering decision when there is one legal facing or all legal facings have the same wall mask. When all four angles are legal, it selects one with the match RNG, including when their wall masks differ. Remaining choices use the preview. An interrupt takes priority, and a covered handoff defers automatic orientation until the owning player uncovers it. This is a local play choice layered on the retail orientation rules.
+
 The normal tileArt observation keeps Dark tiles concealed. Only the pending orientation exposes its revealed face. Commit the selected rotation through the engine before continuing the interrupted action. Covered handoffs omit the preview.
 
 ## Turns, interruptions and Undo
@@ -30,11 +32,11 @@ Start Game.cmd enables **Debug: Next turn for this faction**. For a direct Pytho
 
 ## Current limits
 
-This is an evolving prototype. Manor and Warlock remain simplified. Spider still needs additional spells, eggs and complete reactions. Skeleton gear coverage varies by card. Paladin cards have implementation paths but still need a complete rules audit, especially nested interruptions, optional replacement effects and Grit loss thresholds.
+This is an evolving prototype. Warlock spell draws, learning and effects remain pending. Spider has laying, tending and hatching, with other spells and reactions still pending. All 15 base Skeleton gear cards have live effect paths. Paladin cards still need a complete rules audit, especially nested interruptions, optional replacement effects and Grit loss thresholds. Live Grit caps at 45 using the Workshop dial. Fury caps at five, and Light and lamps share eight physical tokens.
 
 Shared component supply is derived from the board, faction counters, and pieces held in Warlock domination slots. The Warlock board shows the occupied slots.
 
-The live Manor starts by choosing the Wraith's initial tile, then assigns up to three Omens to its five power tracks. `core/manor.py` runs funded powers in printed order. Shift and Swap carry the pieces, clear edge markers, and queue tile facings through the shared orientation contract. If a Shift carries an enemy onto the Warlock's space, Skittish runs before the pending orientation resumes. Dark tiles remain concealed when moved. The Ritual hand control still uses the prototype ritual. The retail ritual deck, Portent awards, and the end-of-turn treasure and ritual draw track remain pending.
+The Wraith and Warlock each choose a figure-free tile on their own first turn. The Manor assigns up to three Omens to its five power tracks and the treasure and ritual draw track. `core/manor.py` runs funded powers in printed order. Shift and Swap carry the pieces, clear edge markers, and queue tile facings through the shared orientation contract. If a Shift carries an enemy onto the Warlock's space, Skittish runs before the pending orientation resumes. Dark tiles remain concealed when moved. The Manor starts with three private rituals from the 13-card deck. Rituals validate the card's path at any quarter-turn and grant the Portent printed on the card. The end-of-turn track places at least one treasure when supply and a legal empty Dark tile permit, then draws funded cards and requires discards down to five. Only discards refill the deck. The local rule retires completed rituals even though the printed example discards them.
 
 Live Favor, Treasure, and Spider Power draws use the same refill rule. The engine reshuffles that deck's discard pile only when a draw reaches an empty deck. The Spider draws from 12 physical cards. Boxed cards remain outside the discard piles.
 

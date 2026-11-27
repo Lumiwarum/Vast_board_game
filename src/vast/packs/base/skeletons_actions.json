@@ -63,7 +63,7 @@
     "group": "Ability",
     "name": "Shooty",
     "instruction": "Modify Strike to attack a visible figure exactly two spaces away. Shooty survives making this ranged attack.",
-    "cost": "1 extra Stability in addition to Strike"
+    "cost": "1 Stability for Strike"
   },
   {
     "group": "Ability",

@@ -28,10 +28,10 @@ def test_shooty_strikes_visible_figures_at_the_correct_range():
         s.tiles[3, y] = Tile("Hall", True)
     s.figures.update({"Poltergeist 1": (3, 4), "Poltergeist 2": (3, 5),
                       "Poltergeist 3": (4, 3), "Giant Spider": (3, 3)})
-    s.stats["Stability"] = 1
+    s.stats["Stability"] = 0
     strike = Action("Ranged Strike", "Poltergeist 1")
     assert strike not in m.options()
-    s.stats["Stability"] = 2
+    s.stats["Stability"] = 1
     assert {a.value for a in m.options() if a.type == "Ranged Strike"} == {"Poltergeist 1"}
     sk.equipped.add("Longbow")
     assert {a.value for a in m.options() if a.type == "Ranged Strike"} == {
@@ -43,7 +43,7 @@ def test_shooty_strikes_visible_figures_at_the_correct_range():
     revision, rng = m.revision, sk.rng.getstate()
     with pytest.raises(ValueError):
         m.act("skeletons", strike)
-    assert (m.revision, sk.rng.getstate(), s.stats["Stability"]) == (revision, rng, 2)
+    assert (m.revision, sk.rng.getstate(), s.stats["Stability"]) == (revision, rng, 1)
     s.forces.remove(edge)
     s.tiles[3, 3].walls = "N"
     assert strike not in m.options()

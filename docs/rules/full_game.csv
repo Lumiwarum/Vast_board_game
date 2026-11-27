@@ -4,9 +4,9 @@ shared,Card decks,Refill an empty draw pile,verified,Retail rulebook p. 2 (Rules
 shared,Component supply,Count dominated pieces against the shared supply,verified,Retail rulebook pp. 2 and 14 (Components and Domination),tests/test_match.py::test_dominated_piece_stays_in_slot_and_counts_against_placement
 shared,Component supply,Limit force walls and breaches,verified,Retail rulebook pp. 2–3 and 5 (Components and Breaches and Force Walls),tests/test_match.py::test_force_wall_and_breach_supplies_gate_paladin_cards
 manor,Assign Omens,Assign Omen,verified,Retail rulebook p. 12 (Assign Omens),tests/test_manor.py::test_omens_fund_ordered_optional_powers_and_clear_next_turn
-manor,Finish turn,Draw Rituals,unaudited,,
-manor,Finish turn,Place Treasures,unaudited,,
-manor,Finish turn,Return Omens,unaudited,,
+manor,Finish turn,Draw Rituals,verified,Retail rulebook pp. 2 and 12 and Manor board (local rule retires completed cards),tests/test_live_faction_updates.py::test_manor_ritual_portent_and_refill_exclude_completed_cards
+manor,Finish turn,Place Treasures,verified,Retail rulebook p. 12 and Manor board,tests/test_live_faction_updates.py::test_manor_funds_two_treasures_and_discards_down_to_five
+manor,Finish turn,Return Omens,verified,Retail rulebook p. 12 and Manor board,tests/test_live_faction_updates.py::test_manor_funds_two_treasures_and_discards_down_to_five
 manor,First turn,Place Wraith,verified,Retail Manor setup sheet p. 7,tests/test_api.py::TableTests::test_round_one_prototype_runs_through_engine_api
 manor,Powers in order,Move Wraith,verified,Retail rulebook p. 12 (Move Wraith),tests/test_skittish.py::test_enemy_entry_interrupts_and_resumes_the_same_turn
 manor,Powers in order,Place Walls,verified,Retail rulebook p. 12 (Place Walls),tests/test_manor.py::test_wall_power_uses_only_open_tile_edges_and_available_supply
@@ -14,24 +14,24 @@ manor,Powers in order,Reveal Tiles,verified,Retail rulebook pp. 4 and 12 (Reveal
 manor,Powers in order,Shift 1 Tile,verified,Retail rulebook pp. 5 and 12 (Shift 1 Tile) and BGG Vast TMM FAQ,tests/test_manor.py::test_shift_carries_pieces_and_pauses_for_skittish_before_orientation
 manor,Powers in order,Swap 2 Tiles,verified,Retail rulebook pp. 5 and 12 (Swap 2 Tiles) and BGG Vast TMM FAQ,tests/test_manor.py::test_swap_carries_both_tiles_and_their_contents
 manor,Reveal effect,Spooky,verified,Retail rulebook p. 12 (Manor traits),tests/test_manor.py::test_reveal_orientation_and_spooky_are_required_private_choices
-manor,Ritual,Perform a Ritual,unaudited,,
-manor,Ritual,Place Portent,unaudited,,
-manor,Ritual cards,1 Seal · E E E,unaudited,,
-manor,Ritual cards,1 Seal · E E N,unaudited,,
-manor,Ritual cards,1 Seal · E N E,unaudited,,
-manor,Ritual cards,1 Seal · N E S,unaudited,,
-manor,Ritual cards,1 Seal · S E E,unaudited,,
-manor,Ritual cards,1 Seal · W N W,unaudited,,
-manor,Ritual cards,2 Seals · E E E E E,unaudited,,
-manor,Ritual cards,2 Seals · E S E E E,unaudited,,
-manor,Ritual cards,2 Seals · N N E E E,unaudited,,
-manor,Ritual cards,2 Seals · S E S E E,unaudited,,
-manor,Ritual cards,3 Seals · E E E E E E,unaudited,,
-manor,Ritual cards,3 Seals · E N E N E E,unaudited,,
-manor,Ritual cards,3 Seals · S E S E E E,unaudited,,
+manor,Ritual,Perform a Ritual,verified,Retail rulebook pp. 12?13 and FAQ (rotation),tests/test_live_faction_updates.py::test_manor_wins_immediately_with_a_rotated_ritual
+manor,Ritual,Place Portent,verified,Retail rulebook p. 12 and one-Seal ritual cards,tests/test_live_faction_updates.py::test_manor_ritual_portent_and_refill_exclude_completed_cards
+manor,Ritual cards,1 Seal · E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,1 Seal · E E N,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,1 Seal · E N E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,1 Seal · N E S,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,1 Seal · S E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,1 Seal · W N W,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,2 Seals · E E E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,2 Seals · E S E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,2 Seals · N N E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,2 Seals · S E S E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,3 Seals · E E E E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,3 Seals · E N E N E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
+manor,Ritual cards,3 Seals · S E S E E E,implemented,Printed ritual card; Retail rulebook pp. 12?13,
 paladin,Crusade,Attack a figure,unaudited,,
 paladin,Crusade,Collect treasure,verified,Retail rulebook p. 6 (Collect Treasures),tests/test_crusade.py::test_treasure_reshuffles_unoffered_card_but_keeps_boxed_card_out
-paladin,Crusade,Orient a revealed room,unaudited,,
+paladin,Crusade,Orient a revealed room,verified,Retail rulebook pp. 4 and 6 (Reveal and Crusade) with local automatic facing policy,tests/test_orientation.py::test_crusade_commits_automatic_facings_from_legal_angles
 paladin,Crusade,Use a Shrine,unaudited,,
 paladin,End of turn,Finish actions,unaudited,,
 paladin,Favor cards,Conjure,unaudited,,
@@ -56,37 +56,37 @@ paladin,Treasures,Holy Symbol,unaudited,,
 paladin,Treasures,Magic Mace,unaudited,,
 paladin,Treasures,Prayer Beads,unaudited,,
 paladin,Treasures,Winged Boots,unaudited,,
-skeletons,Ability,Casty,unaudited,,
-skeletons,Ability,Screamy,unaudited,,
-skeletons,Ability,Shooty,verified,Skeletons player board (Shooty),tests/test_skeleton_march.py::test_shooty_strikes_visible_figures_at_the_correct_range
-skeletons,Ability,Slashy,unaudited,,
-skeletons,Ability,Stabby,unaudited,,
-skeletons,Casty gear,Ash Staff,unaudited,,
-skeletons,Casty gear,Fetish,unaudited,,
-skeletons,Casty gear,Runestone,unaudited,,
+skeletons,Ability,Casty,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
+skeletons,Ability,Screamy,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
+skeletons,Ability,Shooty,verified,Shooty identity card and Living Rules errata,tests/test_skeleton_march.py::test_shooty_strikes_visible_figures_at_the_correct_range
+skeletons,Ability,Slashy,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
+skeletons,Ability,Stabby,verified,Stabby identity card and Living Rules errata,tests/test_live_faction_updates.py::test_stabby_poison_stacks_with_kukri_and_resolves_armor_before_victory
+skeletons,Casty gear,Ash Staff,verified,Ash Staff gear card,tests/test_live_faction_updates.py::test_skeleton_gear_actions_require_ownership_and_payment
+skeletons,Casty gear,Fetish,implemented,Fetish gear card,
+skeletons,Casty gear,Runestone,verified,Runestone gear card,tests/test_live_faction_updates.py::test_skeleton_gear_actions_require_ownership_and_payment
 skeletons,Finish turn,Gain Stability,unaudited,,
 skeletons,Finish turn,Summon Skeleton,unaudited,,
-skeletons,Gear,Equip gear,unaudited,,
+skeletons,Gear,Equip gear,specified,Retail rulebook p. 9; local mode equips automatically on Arm,
 skeletons,Gear,Use gear,unaudited,,
 skeletons,March Order,Arm,unaudited,,
-skeletons,March Order,Breach,unaudited,,
+skeletons,March Order,Breach,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
 skeletons,March Order,Finish activation,unaudited,,
-skeletons,March Order,Loot,unaudited,,
+skeletons,March Order,Loot,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
 skeletons,March Order,Move,unaudited,,
 skeletons,March Order,Strike,unaudited,,
-skeletons,March Order,Tunnel,unaudited,,
-skeletons,Screamy gear,Banner,unaudited,,
-skeletons,Screamy gear,Horn,unaudited,,
-skeletons,Screamy gear,Pauldrons,unaudited,,
-skeletons,Shooty gear,Blight Arrow,unaudited,,
-skeletons,Shooty gear,Bomb Bag,unaudited,,
+skeletons,March Order,Tunnel,implemented,Retail rulebook pp. 8?9 and Skeleton identity cards,
+skeletons,Screamy gear,Banner,implemented,Banner gear card,
+skeletons,Screamy gear,Horn,implemented,Horn gear card,
+skeletons,Screamy gear,Pauldrons,implemented,Pauldrons gear card,
+skeletons,Shooty gear,Blight Arrow,verified,Blight Arrow gear card,tests/test_live_faction_updates.py::test_skeleton_gear_actions_require_ownership_and_payment
+skeletons,Shooty gear,Bomb Bag,implemented,Bomb Bag gear card,
 skeletons,Shooty gear,Longbow,verified,Longbow gear card,tests/test_skeleton_march.py::test_shooty_strikes_visible_figures_at_the_correct_range
-skeletons,Slashy gear,Great Axe,unaudited,,
-skeletons,Slashy gear,Helmet,unaudited,,
-skeletons,Slashy gear,Shield,unaudited,,
-skeletons,Stabby gear,Kukri,unaudited,,
-skeletons,Stabby gear,Leather Boots,unaudited,,
-skeletons,Stabby gear,Poison,unaudited,,
+skeletons,Slashy gear,Great Axe,implemented,Great Axe gear card,
+skeletons,Slashy gear,Helmet,implemented,Helmet gear card,
+skeletons,Slashy gear,Shield,implemented,Shield gear card,
+skeletons,Stabby gear,Kukri,verified,Kukri gear card and Stabby identity card,tests/test_live_faction_updates.py::test_stabby_poison_stacks_with_kukri_and_resolves_armor_before_victory
+skeletons,Stabby gear,Leather Boots,implemented,Leather Boots gear card,
+skeletons,Stabby gear,Poison,verified,Poison gear card and Armor treasure card,tests/test_live_faction_updates.py::test_stabby_poison_stacks_with_kukri_and_resolves_armor_before_victory
 skeletons,Start turn,Lose Stability,unaudited,,
 skeletons,Undead,Respawn,unaudited,,
 spider,1 · Form,Choose form,verified,Spider player board (Choose Form),tests/test_spider_timing.py::test_choose_spiderling_only_after_selecting_new_form
@@ -96,27 +96,27 @@ spider,3 · All forms,Legs,unaudited,,
 spider,3 · Giant Spider powers,Eyes · Giant Spider,unaudited,,
 spider,3 · Giant Spider powers,Fangs · Giant Spider,unaudited,,
 spider,3 · Giant Spider powers,Webs · Giant Spider,unaudited,,
-spider,3 · Giant Spider spells,Lay Egg,unaudited,,
+spider,3 · Giant Spider spells,Lay Egg,verified,Retail rulebook pp. 10?11 (Lay Egg),tests/test_live_faction_updates.py::test_spider_lays_and_hatches_eggs_with_the_correct_card_costs
 spider,3 · Movement,Move the Giant Spider,unaudited,,
 spider,3 · Movement,Move the Sorcerer,unaudited,,
 spider,3 · Movement,Move the Spiderlings,unaudited,,
 spider,3 · Sorcerer powers,Eyes · Sorcerer,unaudited,,
 spider,3 · Sorcerer powers,Fangs · Sorcerer,unaudited,,
 spider,3 · Sorcerer powers,Webs · Sorcerer,unaudited,,
-spider,3 · Sorcerer spells,Tend,unaudited,,
+spider,3 · Sorcerer spells,Tend,verified,Retail rulebook p. 11 (Tend) and FAQ,tests/test_live_faction_updates.py::test_spider_lays_and_hatches_eggs_with_the_correct_card_costs
 spider,3 · Sorcerer spells,Veil,unaudited,,
 spider,3 · Spiderlings powers,Eyes · Spiderlings,unaudited,,
 spider,3 · Spiderlings powers,Fangs · Spiderlings,unaudited,,
 spider,3 · Spiderlings powers,Webs · Spiderlings,unaudited,,
 spider,3 · Spiderlings spells,Loot,unaudited,,
 spider,4 · Hand,Redraw power cards,verified,Retail rulebook p. 11 (Discard and Draw Power Cards),tests/test_spider_timing.py::test_power_redraw_cycles_through_twelve_physical_cards
-spider,Map effects,Collect Blood,unaudited,,
-spider,Map effects,Hatch an Egg,unaudited,,
+spider,Map effects,Collect Blood,verified,Retail rulebook p. 11 (Blood) and Living Rules egg erratum,tests/test_live_faction_updates.py::test_spider_manually_collects_blood_during_terror_and_other_spiderlings_movement
+spider,Map effects,Hatch an Egg,verified,Retail rulebook p. 11 (Eggs) and FAQ,tests/test_live_faction_updates.py::test_spider_lays_and_hatches_eggs_with_the_correct_card_costs
 spider,Map effects,Resolve Shapeshifter,unaudited,,
 spider,Victory,Escape the manor,unaudited,,
 warlock,Collect cubes,Collect magic cubes,unaudited,,
-warlock,Curse and dominate,Distribute curses,verified,Retail rulebook p. 14 (Curse and Dominate),tests/test_match.py::test_live_warlock_distributes_curses_on_next_turn
-warlock,Curse and dominate,Dominate a piece,unaudited,,
+warlock,Curse and dominate,Distribute curses,verified,Retail rulebook p. 14 (Curse and Dominate) and BGG Vast TMM FAQ,tests/test_match.py::test_warlock_chooses_remainder_per_piece_without_balancing_old_curses
+warlock,Curse and dominate,Dominate a piece,verified,Retail rulebook p. 14 and BGG Vast TMM FAQ,tests/test_match.py::test_live_warlock_can_spend_domination_cube_same_turn
 warlock,Curse and dominate,Gain a magic cube from domination,verified,Retail rulebook pp. 14–15 (Domination and Warlock board),tests/test_match.py::test_live_warlock_can_spend_domination_cube_same_turn
 warlock,End of turn,Finish actions,unaudited,,
 warlock,Gain spells,Learn a spell,unaudited,,
@@ -137,3 +137,5 @@ warlock,Take actions,Conjure Treasure,unaudited,,
 warlock,Take actions,Sneak,unaudited,,
 warlock,Take actions,Summon Poltergeist,unaudited,,
 warlock,Take actions,Syphon,unaudited,,
+warlock,First turn,Place Warlock,verified,Retail Warlock setup sheet p. 9,tests/test_live_faction_updates.py::test_warlock_chooses_a_figure_free_tile_at_first_turn
+paladin,Progress,Limit Grit and tokens,verified,Retail rulebook pp. 2 and 6 and Workshop Grit dial,tests/test_live_faction_updates.py::test_paladin_caps_grit_fury_and_light_with_lamps

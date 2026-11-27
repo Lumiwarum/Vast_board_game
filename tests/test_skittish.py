@@ -61,7 +61,8 @@ def test_enemy_entry_interrupts_and_resumes_the_same_turn(role, move, target):
     take(m, "Begin turn")
     assert m.observe()["role"] == role and not m.covered
     if move == "Crusade":
-        assert m.observe()["orientation"]["space"] == target
+        assert "orientation" not in m.observe()
+        assert m.board.tiles[destination].lit
     elif move == "Sprint step":
         assert Action("Finish Sprint") in m.options()
 
@@ -73,8 +74,6 @@ def test_revealing_warlocks_tile_without_a_figure_entering_does_not_interrupt():
     m.board.stats["Light"] = 1
     m.board.figures["Warlock"] = point("C7")
     take(m, "Divination", "C7")
-    rotation = next(a for a in m.options() if a.type == "Rotate Divination")
-    take(m, rotation.type, rotation.value)
     assert m.board.tiles[point("C7")].lit
     assert m.board.figures["Warlock"] == point("C7")
     assert m.decision_owner() == "paladin" and not m.covered
@@ -86,8 +85,13 @@ def test_warlock_sneaking_onto_an_enemy_does_not_trigger_skittish():
         take(m, "Begin turn")
         if m.role == "manor":
             take(m, "Place Wraith", "B2")
+            take(m, "Start powers")
+            take(m, "Pass ritual")
+            treasure = next(a for a in m.options() if a.type == "Place Treasure")
+            take(m, treasure.type, treasure.value)
         take(m, "End turn")
     take(m, "Begin turn")
+    take(m, "Place Warlock", "E4")
     take(m, "Continue to magic actions")
     take(m, "Sneak", "D4")
     assert m.board.figures["Warlock"] == m.board.figures["Giant Spider"]

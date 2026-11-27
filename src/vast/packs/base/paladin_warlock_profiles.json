@@ -18,7 +18,7 @@
       "light_and_lamps_combined": 8,
       "health": 7,
       "grit_min": 0,
-      "grit_max_verified": null
+      "grit_max_verified": 45
     },
     "grit": {
       "gain_cube_at": [
@@ -46,7 +46,7 @@
       "https://cdn.shopify.com/s/files/1/0106/0162/7706/products/TMM_Paladin.jpg?v=1616857924"
     ],
     "verification_notes": [
-      "Grit dial thresholds are printed on its face; the rotating dial obscures the highest numerical entry. No upper cap is encoded."
+      "The supplied Workshop Grit dial enumerates all states from 0 to 45."
     ]
   },
   "warlock": {

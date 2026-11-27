@@ -36,7 +36,6 @@ def test_divination_resolves_without_grit():
     m.paladin_cards.played.add("Divination")
     m.board.stats["Light"]=1
     m.act("paladin",Action("Divination","C7"))
-    m.act("paladin",Action("Rotate Divination","90"))
     assert m.board.tiles[(2,6)].lit
     assert m.board.stats["Grit"]==0 and m.board.stats["Light"]==0
 

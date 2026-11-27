@@ -15,6 +15,12 @@ def take(m, name, target=""):
 def pass_live_turn(m):
     if m.role == "manor" and "Wraith" not in m.board.figures:
         take(m, "Place Wraith", "B2")
+    if m.role == "manor":
+        take(m, "Start powers")
+        take(m, "Pass ritual")
+        target = next((p for p in ("C7", "E7") if Action("Place Treasure", p) in m.options()), None)
+        if target:
+            take(m, "Place Treasure", target)
     take(m, "End turn")
 
 
@@ -65,7 +71,8 @@ def test_live_ritual_card_is_visible_only_during_manor_turn():
     assert "ritualCard" not in m.observe()
     take(m, "Begin turn")
     state = m.observe()
-    assert state["ritualHand"] == [state["ritualCard"]]
+    assert len(state["ritualHand"]) == 3
+    assert set(state["ritualHand"]) == state["ritualCards"].keys()
     assert all(action["type"] != "Perform ritual" for action in state["actions"])
     pass_live_turn(m)
     assert "ritualCard" not in m.observe()
@@ -78,6 +85,7 @@ def test_live_warlock_distributes_curses_on_next_turn():
         take(m, "Begin turn")
         pass_live_turn(m)
     take(m, "Begin turn")
+    take(m, "Place Warlock", "E4")
     warlock = m.board
     warlock.tokens[3, 3] = Counter(Treasure=1)
     warlock.tokens[4, 3] = Counter(Treasure=1)
@@ -92,8 +100,9 @@ def test_live_warlock_distributes_curses_on_next_turn():
         take(m, "Begin turn")
         if m.role == "spider":
             take(m, "Choose form", "Giant Spider")
-        take(m, "End turn")
+        pass_live_turn(m)
     take(m, "Begin turn")
+    take(m, "Assign extra curse", "E4")
     counts = [m.board.tokens[space]["Curse"] for space in ((3, 3), (4, 3))]
     assert sum(counts) == carried and abs(counts[0] - counts[1]) <= 1
     assert m.board.stats["Curses"] == 0
@@ -106,6 +115,7 @@ def test_live_warlock_can_spend_domination_cube_same_turn(slot, minimum):
         take(m, "Begin turn")
         pass_live_turn(m)
     take(m, "Begin turn")
+    take(m, "Place Warlock", "E4")
     stats = m.board.stats
     tokens = Counter(Treasure=1, Curse=minimum - 1)
     m.board.tokens[3, 3] = tokens
@@ -119,6 +129,8 @@ def test_live_warlock_can_spend_domination_cube_same_turn(slot, minimum):
     m.act("warlock", action)
     assert stats["Magic cubes"] == 4
     assert stats["Dominated pieces"] == 1 and not m.winner
+    assert m.available("Curse") == 20 and stats["Spells"] == 1
+    take(m, "Continue to magic actions")
     for _ in range(4):
         take(m, "Syphon")
     assert m.board.stats["Magic cubes"] == 0
@@ -134,7 +146,9 @@ def test_dominated_piece_stays_in_slot_and_counts_against_placement(kind, placem
         take(m, "Begin turn")
         pass_live_turn(m)
     take(m, "Begin turn")
+    take(m, "Place Warlock", "E4")
     s = m.board
+    s.tokens.get((2, 6), Counter()).pop("Treasure", None)
     target, reserve = (3, 3), (0, 0)
     s.tokens[target] = Counter(Curse=3)
     if kind == "Treasure":
@@ -148,6 +162,7 @@ def test_dominated_piece_stays_in_slot_and_counts_against_placement(kind, placem
     take(m, "Dominate (slot 1)", "D4")
     assert m.observe()["dominatedSlots"][0] == {"kind": kind, "name": kind}
     assert m.observe()["supplies"][kind] == 0
+    take(m, "Continue to magic actions")
     action = Action(placement, "D5")
     revision, rng = m.revision, m.crusade.rng.getstate()
     with pytest.raises(ValueError):
@@ -163,6 +178,37 @@ def test_dominated_piece_stays_in_slot_and_counts_against_placement(kind, placem
     if kind == "Poltergeist":
         assert s.figures["Poltergeist 2"] == (3, 4)
         assert "Poltergeist" not in s.figures
+
+
+def test_warlock_chooses_remainder_per_piece_without_balancing_old_curses():
+    m = LiveMatch()
+    while m.role != "warlock":
+        take(m, "Begin turn")
+        pass_live_turn(m)
+    take(m, "Begin turn")
+    s = m.board
+    combined, other = (3, 3), (4, 2)
+    s.tokens[combined] = Counter(Treasure=1, Curse=4)
+    s.tokens[other] = Counter(Treasure=1)
+    s.figures["Poltergeist"] = combined
+    s.stats["Curses"] = 5
+    take(m, "Place Warlock", "E4")
+    assert s.stats["Curses"] == 2 and s.phase == "spread curses"
+    assert m.curse_count(combined, "Treasure 1") == 5
+    assert m.curse_count(combined, "Poltergeist") == 1
+    assert m.curse_count(other, "Treasure 1") == 1
+    take(m, "Assign extra curse", "D4 | Poltergeist")
+    revision = m.revision
+    with pytest.raises(ValueError):
+        take(m, "Assign extra curse", "D4 | Poltergeist")
+    assert m.revision == revision and s.stats["Curses"] == 1
+    assert Action("Continue to magic actions") not in m.options()
+    take(m, "Assign extra curse", "E3")
+    assert m.curse_count(other, "Treasure 1") == 2
+    free = m.available("Curse")
+    take(m, "Dominate (slot 1)", "D4 | Treasure 1")
+    assert m.available("Curse") == free + 5
+    assert m.curse_count(combined, "Poltergeist") == 2 and s.phase == "dominate"
 
 
 def test_force_wall_and_breach_supplies_gate_paladin_cards():

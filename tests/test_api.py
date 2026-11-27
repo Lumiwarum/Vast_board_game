@@ -57,9 +57,8 @@ class TableTests(unittest.TestCase):
         act("Begin turn")
         assert state["stats"]["Health"] == 7
         act("Crusade", "C7")
-        assert state["phase"] == "orient" and state["orientation"]["face"] == "Poltergeist"
+        assert state["phase"] == "combat" and "orientation" not in state
         assert all(a["type"] != "End turn" for a in state["actions"])
-        act("Orient room", "90")
         act("Prepare")
         act("Prepare")
         act("Choose opponent", "Poltergeist")
@@ -77,7 +76,7 @@ class TableTests(unittest.TestCase):
                 act("Finish Terror phase")
                 act("Cast Webs", "Webs")
                 act("Weave Web", "C4")
-                act("Finish spell")
+                act("Weave Web", "D3")
                 act("Move Giant Spider", "C4")
             elif role == "manor":
                 act("Place Wraith", "D5")
@@ -85,7 +84,12 @@ class TableTests(unittest.TestCase):
                 act("Start powers")
                 act("Move Wraith", "D4")
                 act("Move Wraith", "D3")
+                act("Skip power", "Move Wraith")
+                act("Pass ritual")
+                target = next(a["value"] for a in state["actions"] if a["type"] == "Place Treasure")
+                act("Place Treasure", target)
             else:
+                act("Place Warlock", "E4")
                 act("Continue to magic actions")
                 act("Syphon")
                 act("Syphon")
@@ -114,7 +118,6 @@ class TableTests(unittest.TestCase):
             assert restored[key]==before[key]
         state=restored
         action("Crusade","C7")
-        action("Orient room","90")
         assert state["phase"]=="combat"
 
     def test_debug_next_turn_is_opt_in_atomic_and_undoable(self):

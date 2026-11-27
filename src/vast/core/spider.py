@@ -1,5 +1,6 @@
 """Form-dependent power card decisions for the live Spider."""
 from collections import Counter
+from itertools import combinations
 from . import practice
 from .decks import draw_cards
 from .state import Action, EDGES, Tile, at
@@ -37,6 +38,8 @@ class Spider:
         self.finished_movers = set()
         self.moves={}
         self.crossed=False
+        self.eggs_laid = 0
+        self.egg_payment = ()
         self.s.phase="terror" if self.game.round==1 else "form"
 
     def discard_power(self, card):
@@ -54,8 +57,50 @@ class Spider:
         if self.form=="Sorcerer":return visible_spaces(self.s, p)
         return {at(p,d) for d in EDGES if at(p,d) in self.s.tiles}
 
+    def egg_sites(self):
+        p = self.s.figures["Giant Spider"]
+        visible = visible_spaces(self.s, p, max_range=1)
+        return sorted((visible | {p}) - {self.s.figures.get("Pillar of Light")})
+
+    def egg_tiles(self):
+        return ({p for name, p in self.s.figures.items() if name.startswith("Egg")}
+                | {p for p, tokens in self.s.tokens.items() if tokens["Egg"]})
+
+    def hatch(self, p):
+        tokens = self.s.tokens.get(p, Counter())
+        if tokens["Blood"] + tokens["Web"] < 6:
+            return
+        egg = next((name for name, q in self.s.figures.items() if q == p and name.startswith("Egg")), None)
+        if egg is not None:
+            del self.s.figures[egg]
+        elif tokens["Egg"]:
+            tokens["Egg"] -= 1
+        else:
+            return
+        tokens.pop("Blood", None)
+        spider = self.game.players["spider"]
+        spider.stats["Terror"] = min(12, spider.stats["Terror"] + 2)
+        practice.update_dial(spider)
+        self.game.history.append(f"Egg hatched at {practice.address(p)}.")
+
+    def spell_targets(self, power, spaces):
+        s = self.s
+        for p in sorted(spaces):
+            if power == "Eyes" and not s.tiles[p].lit:
+                yield Action("Reveal with Eyes", practice.address(p))
+            elif power == "Webs" and s.tokens.get(p, Counter())["Web"] < 3 and self.game.available("Web"):
+                yield Action("Weave Web", practice.address(p))
+            elif power == "Fangs":
+                yield from (Action("Bite", n) for n, q in s.figures.items() if q == p and
+                            (n == "Paladin" or n.startswith("Poltergeist") or n in self.game.skeletons.order))
+
     def options(self):
         s=self.s
+        blood = [Action("Collect Blood", practice.address(p))
+                 for p in sorted(set(self.figures().values()) - self.egg_tiles())
+                 if s.tokens.get(p, Counter())["Blood"]]
+        if self.egg_payment:
+            return [Action("Place Egg", practice.address(p)) for p in self.egg_sites()] + [Action("Cancel Lay Egg")] + blood
         if self.target is not None:
             tile=s.tiles[self.target]
             angles = {a:rotated(BY_ID[tile.tile_id].walls,a) for a in (0,90,180,270)}
@@ -63,28 +108,28 @@ class Spider:
                 at(self.target,d) in s.tiles and d not in walls and
                 {"N":"S","S":"N","E":"W","W":"E"}[d] not in s.tiles[at(self.target,d)].walls
                 for d in EDGES)]
-            return [Action("Orient revealed tile",str(a)) for a in (connecting or list(angles))]
+            return [Action("Orient revealed tile",str(a)) for a in (connecting or list(angles))] + blood
         if self.pending:
-            result=[Action("Finish spell")]
-            for p in self.spaces():
-                if self.pending=="Eyes" and not s.tiles[p].lit:
-                    result.append(Action("Reveal with Eyes",practice.address(p)))
-                if self.pending=="Webs" and s.tokens.get(p,Counter())["Web"]<3 and self.game.available("Web"):
-                    result.append(Action("Weave Web",practice.address(p)))
-                if self.pending=="Fangs":
-                    result.extend(Action("Bite",n) for n,q in s.figures.items() if q==p and
-                                  (n=="Paladin" or n.startswith("Poltergeist") or n in self.game.skeletons.order))
-            return result
+            return blood + list(self.spell_targets(self.pending, self.spaces()))
         if s.phase=="form":
-            return [Action("Choose form", form) for form in FORMS]
+            return [Action("Choose form", form) for form in FORMS] + blood
         if s.phase == "merge spiderlings":
-            return [Action("Choose Spiderling", unit) for unit in sorted(self.figures())]
+            return [Action("Choose Spiderling", unit) for unit in sorted(self.figures())] + blood
         if s.phase=="terror":
-            return practice.legal(s)+[Action("End turn")]
-        result=[Action("End turn")]
+            return practice.legal(s)+[Action("End turn")] + blood
+        result=[Action("End turn")] + blood
+        if self.form == "Giant Spider" and self.eggs_laid < 2 and self.game.available("Egg"):
+            cost = 1 if self.eggs_laid else 2
+            result.extend(Action("Lay Egg", " + ".join(cards))
+                          for cards in sorted(set(combinations(sorted(s.hand), cost))))
+        if self.form == "Sorcerer" and s.stats["Blood"] and self.egg_tiles():
+            result.append(Action("Tend"))
         convert={"Giant Spider":"Fangs","Sorcerer":"Eyes","Spiderlings":"Webs"}[self.form]
+        spaces = set(self.figures().values()) if self.form == "Spiderlings" else self.spaces()
+        castable = {power for power in ("Eyes", "Fangs", "Webs")
+                    if next(self.spell_targets(power, spaces), None) is not None}
         for card in sorted(set(s.hand)) if not self.active_mover else []:
-            for power in set((card,convert)):
+            for power in sorted({card, convert} & castable):
                 result.append(Action("Cast "+power,card))
         if self.active_mover:
             result.append(Action("Finish Spiderling movement"))
@@ -99,8 +144,6 @@ class Spider:
                     clear=practice.can_enter(s.tiles,p,d) and practice.boundary(p,q) not in s.forces
                     if clear or self.form=="Spiderlings" or self.form=="Giant Spider" and not self.crossed:
                         result.append(Action("Move "+n,practice.address(q)))
-            if s.tokens.get(p,Counter())["Blood"] and not s.tokens[p]["Egg"]:
-                result.append(Action("Collect Blood",practice.address(p)))
         p=next(iter(self.figures().values()))
         if self.form=="Giant Spider" and p==(3,6) and s.stats["Terror"]>=12 and self.moves.get("Giant Spider",0):
             result.append(Action("Escape"))
@@ -108,7 +151,8 @@ class Spider:
 
     def finish_effect(self):
         self.remaining-=1
-        if self.remaining<=0:self.pending=""
+        if self.remaining <= 0 or not next(self.spell_targets(self.pending, self.spaces()), None):
+            self.pending = ""
 
     def spend_movement(self, unit):
         self.moves[unit] -= 1
@@ -156,12 +200,29 @@ class Spider:
         elif name=="Finish Spiderling movement":
             self.finished_movers.add(self.active_mover)
             self.active_mover = ""
+        elif name == "Lay Egg":
+            self.egg_payment = tuple(v.split(" + "))
+        elif name == "Cancel Lay Egg":
+            self.egg_payment = ()
+        elif name == "Place Egg":
+            for card in self.egg_payment:
+                self.discard_power(card)
+            self.egg_payment = ()
+            self.eggs_laid += 1
+            p = practice.point(v)
+            egg = next(f"Egg {i}" for i in range(1, 4) if f"Egg {i}" not in s.figures)
+            s.figures[egg] = p
+            self.hatch(p)
+        elif name == "Tend":
+            s.stats["Blood"] -= 1
+            for p in sorted(self.egg_tiles())[:self.game.available("Blood")]:
+                s.tokens.setdefault(p, Counter())["Blood"] += 1
+                self.hatch(p)
         elif name.startswith("Cast "):
             self.discard_power(v)
             self.pending=name[5:]
             self.seen=set()
             self.remaining= len(set(self.figures().values())) if self.form=="Spiderlings" else 2 if self.form=="Giant Spider" else 1
-        elif name=="Finish spell":self.pending=""
         elif name=="Reveal with Eyes":self.target=practice.point(v)
         elif name=="Orient revealed tile":
             p=self.target
@@ -183,14 +244,14 @@ class Spider:
         elif name=="Weave Web":
             p=practice.point(v)
             s.tokens.setdefault(p,Counter())["Web"]+=1
+            self.hatch(p)
             self.seen.add(p)
             self.finish_effect()
         elif name=="Bite":
             p=s.figures[v]
             if v in self.game.skeletons.order:self.game.skeletons.spawn(v,True)
             elif v!="Paladin":
-                del s.figures[v]
-                self.game.return_unattached_curses(p)
+                self.game.remove_cursed_piece(p, v)
             self.game.gain("spider", "Blood")
             self.seen.add(p)
             self.finish_effect()

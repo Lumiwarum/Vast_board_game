@@ -20,15 +20,13 @@ def test_reveal_prepare_timing_and_immediate_grit():
     m = open_match()
     m.board.stats["Grit"] = 5
     take(m, "Crusade", "C7")
-    preview = m.observe()["orientation"]
-    assert preview["art"].removeprefix("workshop-tile-") == "sheet-5-14.png"
-    assert set(preview["walls"]) == {"90", "270"}
+    assert "orientation" not in m.observe()
+    assert m.board.tiles[(2, 6)].walls == "NS"
     before = m.revision
     with pytest.raises(ValueError):
         take(m, "Orient room", "0")
     assert before == m.revision
     take(m, "Prepare")
-    take(m, "Orient room", "270")
     assert m.board.stats["Hero cubes"] == 2
     take(m, "Choose opponent", "Poltergeist")
     take(m, "Prepare")

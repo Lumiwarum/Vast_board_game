@@ -87,9 +87,10 @@ class Crusade:
     def grit(self, amount, reason):
         stats = self.s.stats
         before = stats["Grit"]
-        stats["Grit"] += amount
-        self.game.history.append(f"{reason}: +{amount} Grit ({before} to {stats['Grit']}).")
-        track = practice.profile("paladin_warlock_profiles.json")["paladin"]["grit"]
+        profile = practice.profile("paladin_warlock_profiles.json")["paladin"]
+        stats["Grit"] = min(profile["limits"]["grit_max_verified"], before + amount)
+        self.game.history.append(f"{reason}: +{stats['Grit'] - before} Grit ({before} to {stats['Grit']}).")
+        track = profile["grit"]
         for threshold in track["gain_cube_at"]:
             if before < threshold <= stats["Grit"]:
                 stats["Hero cubes"] += 1
@@ -105,8 +106,7 @@ class Crusade:
             elif s.phase == "treasures":
                 tokens = s.tokens.get(self.pos, Counter())
                 if tokens["Treasure"]:
-                    tokens["Treasure"] -= 1
-                    self.game.return_unattached_curses(self.pos)
+                    self.game.remove_cursed_piece(self.pos, "Treasure 1")
                     self.treasure_offer = draw_cards(self.treasures, self.treasure_discards, self.rng, 2)
                     if self.treasure_offer:
                         s.phase = "offer treasure"
@@ -190,8 +190,7 @@ class Crusade:
         if not disdain:
             self.game.gain("paladin", "Light")
         if n.startswith("Poltergeist"):
-            del s.figures[n]
-            self.game.return_unattached_curses(self.pos)
+            self.game.remove_cursed_piece(self.pos, n)
             self.grit(3, "Poltergeist defeated")
         elif n.startswith("Egg"):
             if n in s.figures:

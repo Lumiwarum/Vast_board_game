@@ -10,7 +10,7 @@ ORDER = tuple(practice.TITLES)
 SUPPLY_LIMITS = {
     "Treasure": 10, "Poltergeist": 9, "Force Wall": 6, "Breach": 8,
     "Light": 8, "Fury": 5, "Web": 10, "Blood": 15, "Egg": 3,
-    "Cackling skulls": 2, "Curse": 20,
+    "Cackling skulls": 2, "Curse": 20, "Pit": 4,
 }
 
 
@@ -223,11 +223,17 @@ class Match(ScenarioMatch):
         while True:
             if self.role == "spider" and self.board.phase == "form":
                 self.act(self.role, Action("Choose form", self.spider.form))
-            if self.role == "manor" and "Wraith" not in self.board.figures:
-                placement = next((a for a in self.options() if a.type == "Place Wraith"), None)
-                if placement is None:
-                    raise ValueError("The Wraith has no available starting tile")
-                self.act(self.role, placement)
+            if self.role in ("manor", "warlock"):
+                while Action("End turn") not in self.options():
+                    choices = self.options()
+                    advance = next((a for a in choices if a.type in {
+                        "Place Wraith", "Place Warlock", "Start powers", "Skip power",
+                        "Pass ritual", "Place Treasure", "Draw Rituals", "Discard Ritual",
+                        "Assign extra curse",
+                    }), None)
+                    if advance is None:
+                        raise ValueError("Finish the current decision before advancing")
+                    self.act(self.role, advance)
             self.act(self.role, Action("End turn"))
             if self.seat == original_seat:
                 return
@@ -249,7 +255,6 @@ class Match(ScenarioMatch):
         self.players["warlock"].stats["Dominated pieces"] = 0
         self.board = Position("", "", opening.state.tiles, {
             "Paladin": (3, 6), "Giant Spider": (3, 3),
-            "Warlock": (4, 3),
         }, {})
         from .skeletons import Skeletons
         self.skeletons = Skeletons(self)
@@ -273,7 +278,7 @@ class Match(ScenarioMatch):
         eligible = [p for p in practice.ALL_SPACES if practice.distance(destination, p) >= 2
                     and p != s.figures.get("Pillar of Light")
                     and (p not in s.tiles or not s.tiles[p].lit
-                         or s.tiles[p].face in ("Pit", "Starting pit"))]
+                         or self.skeletons.is_pit(p))]
         if eligible:
             nearest = min(practice.distance(destination, p) for p in eligible)
             self.skittish = tuple(sorted(p for p in eligible
@@ -331,14 +336,55 @@ class Match(ScenarioMatch):
             self.place_poltergeist(space)
         elif face in ("Treasure", "Blood") and self.available(face):
             self.board.tokens.setdefault(space, Counter())[face] += 1
+            if face == "Blood":
+                self.spider.hatch(space)
 
-    def return_unattached_curses(self, space):
+    def curse_pieces(self, space):
         s = self.board
-        tokens = s.tokens.get(space)
-        if tokens and not tokens["Treasure"] and not any(
-            name.startswith("Poltergeist") and pos == space for name, pos in s.figures.items()
-        ):
-            tokens.pop("Curse", None)
+        return ([f"Treasure {i + 1}" for i in range(s.tokens.get(space, Counter())["Treasure"])]
+                + sorted(name for name, pos in s.figures.items()
+                         if name.startswith("Poltergeist") and pos == space))
+
+    def curse_count(self, space, piece):
+        tokens = self.board.tokens.get(space, Counter())
+        count = tokens["Curse on " + piece]
+        if piece == self.curse_pieces(space)[0]:
+            count += tokens["Curse"] - sum(n for k, n in tokens.items() if k.startswith("Curse on "))
+        return count
+
+    def add_curses(self, space, piece, count):
+        if count:
+            tokens = self.board.tokens.setdefault(space, Counter())
+            tokens["Curse"] += count
+            tokens["Curse on " + piece] += count
+
+    def remove_cursed_piece(self, space, piece):
+        s = self.board
+        tokens = s.tokens.setdefault(space, Counter())
+        count = self.curse_count(space, piece)
+        tokens.pop("Curse on " + piece, None)
+        tokens["Curse"] -= count
+        if not tokens["Curse"]:
+            tokens.pop("Curse")
+        if count:
+            stats = self.players["warlock"].stats
+            stats["Spells"] = min(9, stats.get("Spells", 0) + 1)
+        if piece.startswith("Treasure "):
+            index = int(piece.split()[-1])
+            for i in range(index, tokens["Treasure"]):
+                next_count = tokens.pop(f"Curse on Treasure {i + 1}", 0)
+                if next_count:
+                    tokens[f"Curse on Treasure {i}"] = next_count
+            tokens["Treasure"] -= 1
+        else:
+            del s.figures[piece]
+
+    def piece_targets(self):
+        for space in sorted(self.network()):
+            pieces = self.curse_pieces(space)
+            for piece in pieces:
+                target = address(space) if len(pieces) == 1 else f"{address(space)} | {piece}"
+                yield target, (space, piece)
 
     def remove_wall_markers(self, space):
         from .tile_faces import BY_ID, rotated
@@ -370,15 +416,26 @@ class Match(ScenarioMatch):
         elif self.role == "spider":
             self.spider.start()
         elif self.role == "manor":
-            s.hand = [endgames.RITUAL_CARD]
             self.manor.start()
         elif self.role == "warlock":
             s.stats["Magic cubes"] = 3 + len(self.dominated_slots.keys() & {2, 3})
-            network = sorted(self.network())
-            if network:
-                for index in range(s.stats["Curses"]):
-                    s.tokens.setdefault(network[index % len(network)], Counter())["Curse"] += 1
-                s.stats["Curses"] = 0
+            if "Warlock" not in s.figures:
+                s.phase = "place warlock"
+            else:
+                self.distribute_curses()
+
+    def distribute_curses(self):
+        s = self.board
+        targets = dict(self.piece_targets())
+        self.curse_recipients = {}
+        if targets:
+            share, remainder = divmod(s.stats["Curses"], len(targets))
+            for space, piece in targets.values():
+                self.add_curses(space, piece, share)
+            s.stats["Curses"] = remainder
+            if remainder:
+                self.curse_recipients = targets
+                s.phase = "spread curses"
 
     def network(self):
         s = self.board
@@ -425,14 +482,19 @@ class Match(ScenarioMatch):
                     if pillar is None or not (a.type.startswith("Move ") and a.value==address(pillar))}
         if self.role == "manor":
             return {a: "local" if a.type == "End turn" else "manor" for a in self.manor.options()}
+        if self.role == "warlock" and s.phase == "place warlock":
+            return {Action("Place Warlock", address(p)): "match"
+                    for p in sorted(s.tiles) if p not in s.figures.values()}
+        if self.role == "warlock" and s.phase == "spread curses":
+            return {Action("Assign extra curse", target): "match" for target in self.curse_recipients}
         if self.role == "warlock" and s.phase == "dominate":
             choices = {Action("Continue to magic actions"): "match", Action("End turn"): "local"}
             slots = practice.profile("paladin_warlock_profiles.json")["warlock"]["domination_slots"]
-            for p in self.network():
-                count = s.tokens.get(p, Counter())["Curse"]
+            for target, (p, piece) in self.piece_targets():
+                count = self.curse_count(p, piece)
                 for i, slot in enumerate(slots):
                     if i not in self.dominated_slots and count >= slot["minimum_curses"]:
-                        choices[Action(f"Dominate (slot {i + 1})", address(p))] = "match"
+                        choices[Action(f"Dominate (slot {i + 1})", target)] = "match"
             return choices
         choices = super().options()
         choices.pop(Action("End actions"), None)
@@ -450,7 +512,7 @@ class Match(ScenarioMatch):
                     choices[action] = "match"
             origin=s.figures["Warlock"]
             for q in practice.ALL_SPACES:
-                if practice.distance(origin,q)<=steps and (q not in s.tiles or not s.tiles[q].lit or s.tiles[q].face in ("Pit","Starting pit")) and s.figures.get("Pillar of Light")!=q:
+                if practice.distance(origin,q)<=steps and (q not in s.tiles or not s.tiles[q].lit or self.skeletons.is_pit(q)) and s.figures.get("Pillar of Light")!=q:
                     choices[Action("Sneak",address(q))]="match"
         if self.role == "paladin" and s.phase == "choose":
             p = s.figures["Paladin"]
@@ -481,9 +543,48 @@ class Match(ScenarioMatch):
     def act(self, owner, action):
         if owner != self.decision_owner() or action not in (options := self.options()):
             raise ValueError("Unavailable action")
+        self._apply_action(owner, action, options[action])
+        while not self.covered and not self.winner:
+            orientation = self.rotation_target()
+            if orientation is None:
+                break
+            target, action_type = orientation
+            legal = self.options()
+            angles = [a for a in legal if a.type == action_type]
+            if not angles:
+                break
+            masks = {frozenset(self.rotation_walls(target, action_type, a.value)) for a in angles}
+            if len(angles) != 4 and len(masks) != 1:
+                break
+            selected = self.crusade.rng.choice(angles) if len(angles) == 4 else angles[0]
+            self._apply_action(self.decision_owner(), selected, legal[selected])
+
+    def rotation_target(self):
+        if self.skittish:
+            return None
+        if self.paladin_cards.pending and self.paladin_cards.pending[0] != "Prayer Beads":
+            kind, target = self.paladin_cards.pending
+            return target, "Rotate " + kind
+        if self.crusade.active and self.board.phase == "orient":
+            return self.board.figures["Paladin"], "Orient room"
+        if self.role == "spider" and self.spider.target is not None:
+            return self.spider.target, "Orient revealed tile"
+        if self.role == "manor":
+            return self.manor.orientation()
+        return None
+
+    def rotation_walls(self, target, action_type, angle):
+        from .tile_faces import BY_ID, rotated
+
+        if action_type == "Orient Manor tile":
+            return self.manor.facings(target)[int(angle)]
+        tile = self.board.tiles[target]
+        return rotated(BY_ID[tile.tile_id].walls if tile.tile_id else "N", int(angle))
+
+    def _apply_action(self, owner, action, route):
         s = self.board
         name = action.type
-        if options[action] == "skittish":
+        if route == "skittish":
             self.covered = name == "Flee"
             if self.covered:
                 s.figures["Warlock"] = point(action.value)
@@ -495,40 +596,40 @@ class Match(ScenarioMatch):
                 self.history.append(f"Warlock - Flee {action.value}")
             self.revision += 1
             return
-        if options[action] == "combat reaction":
+        if route == "combat reaction":
             self.combat.act(action)
             self.revision+=1
             return
-        if options[action] == "armor":
+        if route == "armor":
             if name=="Begin turn":self.covered=False
             else:self.paladin_cards.act(action)
             self.revision+=1
             return
-        if options[action] == "paladin card":
+        if route == "paladin card":
             self.paladin_cards.act(action)
             self.revision += 1
             self.history.append("Paladin - "+name+" "+action.value)
             return
-        if options[action] == "spider":
+        if route == "spider":
             self.revision += 1
             self.history.append(f"Spider - {name} {action.value}".rstrip())
             self.spider.act(action)
             return
-        if options[action] == "manor":
+        if route == "manor":
             self.manor.act(action)
             self.revision += 1
             self.history.append(f"Manor - {name} {action.value}".rstrip())
             return
         if name == "End turn" and self.role == "spider":
             self.spider.redraw()
-        if options[action] == "skeleton":
+        if route == "skeleton":
             self.revision += 1
             self.history.append(f"Skeletons - {name} {action.value}".rstrip())
             self.skeletons.act(action)
             return
         if name == "End turn" and self.role == "skeletons":
             s.stats["Stability"] = min(12, s.stats["Stability"] + 2)
-        if options[action] == "crusade":
+        if route == "crusade":
             self.revision += 1
             if name != "Begin turn":
                 self.history.append(f"{owner.title()} - {name} {action.value}".rstrip())
@@ -537,14 +638,25 @@ class Match(ScenarioMatch):
             else:
                 self.crusade.act(action)
             return
-        if options[action] != "match":
+        if route != "match":
             if name == "End turn" and self.role == "paladin" and "hit spider" not in s.used:
                 self.gain("paladin", "Fury")
             super().act(owner, action)
             return
         self.revision += 1
         self.history.append(f"{owner.title()} - {name} {action.value}".rstrip())
-        if name == "Become Giant Spider":
+        if name == "Place Warlock":
+            s.figures["Warlock"] = point(action.value)
+            s.phase = "dominate"
+            self.distribute_curses()
+        elif name == "Assign extra curse":
+            space, piece = self.curse_recipients.pop(action.value)
+            self.add_curses(space, piece, 1)
+            s.stats["Curses"] -= 1
+            if not s.stats["Curses"]:
+                self.curse_recipients.clear()
+                s.phase = "dominate"
+        elif name == "Become Giant Spider":
             for unit in list(s.figures):
                 if unit.startswith("Spiderling"):
                     del s.figures[unit]
@@ -568,44 +680,28 @@ class Match(ScenarioMatch):
                 else:
                     tokens = s.tokens.setdefault(space, Counter())
                     tokens["Treasure"] += 1
-                    tokens["Curse"] += min(practice.network_ghosts(s), self.available("Curse"))
+                    self.add_curses(space, f"Treasure {tokens['Treasure']}",
+                                    min(practice.network_ghosts(s), self.available("Curse")))
             s.phase = "choose" if s.stats["Magic cubes"] else "done"
         elif name == "Place web":
             s.tokens.setdefault(point(action.value), Counter())["Web"] += 1
             self.spider.discard_power("Webs")
         elif name.startswith("Dominate"):
             slot = int(name.split()[-1][:-1]) - 1
-            p = point(action.value)
-            tokens = s.tokens[p]
-            tokens.pop("Curse")
-            if tokens["Treasure"]:
-                tokens["Treasure"] -= 1
+            p, target = dict(self.piece_targets())[action.value]
+            if target.startswith("Treasure "):
                 piece = {"kind": "Treasure", "name": "Treasure"}
             else:
-                unit = next(n for n, q in s.figures.items() if n.startswith("Poltergeist") and q == p)
-                del s.figures[unit]
-                piece = {"kind": "Poltergeist", "name": unit}
+                piece = {"kind": "Poltergeist", "name": target}
+            self.remove_cursed_piece(p, target)
             self.dominated_slots[slot] = piece
             if slot in (2, 3):
                 s.stats["Magic cubes"] += 1
             s.stats["Dominated pieces"] = len(self.dominated_slots)
             if len(self.dominated_slots) == 5:
                 self.winner = self.role
-            s.phase = "choose"
         elif name == "Continue to magic actions":
             s.phase = "choose"
-
-    def perform_ritual(self, action):
-        s = self.board
-        s.hand.remove(endgames.RITUAL_CARD)
-        origin = s.figures["Wraith"]
-        dx, dy = at((0, 0), action.value)
-        self.place_poltergeist((origin[0] + 3 * dx, origin[1] + 3 * dy))
-        s.figures["Wraith"] = (origin[0] + 6 * dx, origin[1] + 6 * dy)
-        s.stats["Seals"] = min(14, s.stats["Seals"] + 3)
-        if s.stats["Seals"] == 14:
-            self.winner = "manor"
-        s.phase = "done"
 
     def observe(self):
         from .tile_faces import public_art
@@ -615,6 +711,10 @@ class Match(ScenarioMatch):
         data["build"] = "auto-equip-2026-11-25"
         data["role"] = self.decision_owner()
         if not self.covered:
+            for markers in data["markers"].values():
+                for name in tuple(markers):
+                    if name.startswith("Curse on "):
+                        del markers[name]
             if self.skittish:
                 stats = self.players["warlock"].stats
                 data.update(phase="skittish", hand=[], history=[],
@@ -629,10 +729,11 @@ class Match(ScenarioMatch):
                     data["combat"] = {"strength": self.board.stats["Strength"] + c.bonus,
                                       "defenses": {n:c.defense(n) for n in c.targets()[0]},
                                       "selected": c.selected if self.board.phase == "attack" else ""}
-            if data["role"]=="paladin" and not self.paladin_cards.damage:
+            if data["role"]=="paladin":
                 cards=self.paladin_cards
-                data["paladinCards"]={"played":sorted(cards.played),
-                    "cards":{n:cards.catalog[n] for n in self.board.hand+sorted(cards.played) if n in cards.catalog},
+                visible = ["Armor"] if cards.damage else self.board.hand + sorted(cards.played)
+                data["paladinCards"]={"played": [n for n in sorted(cards.played) if n in visible],
+                    "cards":{n:cards.catalog[n] for n in visible if n in cards.catalog},
                     "favorDeck":len(self.crusade.favors),"treasureDeck":len(self.crusade.treasures)}
             if not self.skittish and self.crusade.active and self.crusade.owner in ("manor","paladin"):
                 c=self.crusade
@@ -665,20 +766,28 @@ class Match(ScenarioMatch):
             data["supplies"] = {name: self.available(name) for name in SUPPLY_LIMITS}
             data["dominatedSlots"] = [self.dominated_slots.get(i) for i in range(5)]
             if self.role == data["role"] == "manor":
-                from .manor import POWERS
+                from .manor import TRACK_NAMES
 
                 data["manorPlan"] = [
                     {"power": title, "omens": self.manor.omens[power], "portents": self.manor.portents[power],
                      "remaining": self.manor.remaining.get(power), "active": self.board.phase == power}
-                    for power, title in POWERS.items()
+                    for power, title in TRACK_NAMES.items()
                 ]
                 data["unassignedOmens"] = 3 - sum(self.manor.omens.values())
                 if self.manor.selected is not None:
                     data["manorSelectedTile"] = address(self.manor.selected)
                 data["ritualHand"] = list(self.board.hand)
-                if endgames.RITUAL_CARD in self.board.hand:
-                    data["ritualCard"] = endgames.RITUAL_CARD
+                data["ritualCards"] = {card: self.manor.catalog[card] for card in self.board.hand}
+                if "cardArt" in data:
+                    for i, name in enumerate(self.manor.catalog, 1):
+                        art = data["cardArt"].get(f"Ritual {i}")
+                        if art and name in data["ritualCards"]:
+                            data["cardArt"][name] = art
             if self.role == data["role"] == "warlock":
+                data["curseTargets"] = {
+                    target: {"piece": piece, "curses": self.curse_count(space, piece)}
+                    for target, (space, piece) in self.piece_targets()
+                } if "Warlock" in self.board.figures else {}
                 spells = practice.profile("warlock_actions.json")
                 data["warlockCards"] = [card["name"] for card in spells
                                         if card["group"] == "Learned spells"]
@@ -695,29 +804,15 @@ class Match(ScenarioMatch):
                 art = public_art(tile)
                 art["art"] = tile_art_file(art["art"])
                 data["tileArt"][address(p)] = art
-            orientation = None
-            if not self.skittish and self.crusade.active and self.board.phase == "orient":
-                orientation = (self.board.figures["Paladin"], "Orient room")
-            elif not self.skittish and self.role == "spider" and self.spider.target is not None:
-                orientation = (self.spider.target, "Orient revealed tile")
-            elif not self.skittish and self.paladin_cards.pending and self.paladin_cards.pending[0] != "Prayer Beads":
-                kind, target = self.paladin_cards.pending
-                orientation = (target, "Rotate " + kind)
-            elif self.role == data["role"] == "manor":
-                orientation = self.manor.orientation()
-            if orientation:
-                from .tile_faces import BY_ID, rotated
+            orientation = self.rotation_target()
+            if orientation and any(a["type"] == orientation[1] for a in data["actions"]):
                 target, action_type = orientation
                 tile = self.board.tiles[target]
-                base_walls = BY_ID[tile.tile_id].walls if tile.tile_id else "N"
                 art = tile.tile_id + ".png" if tile.tile_id else "tile-entrance.png"
-                manor_facings = self.manor.facings(target) if action_type == "Orient Manor tile" else None
                 data["orientation"] = {
                     "face": tile.face, "art": tile_art_file(art), "space": address(target),
                     "action": action_type,
-                    "walls": {a["value"]: (manor_facings[int(a["value"])]
-                                           if manor_facings is not None
-                                           else rotated(base_walls, int(a["value"])))
+                    "walls": {a["value"]: self.rotation_walls(target, action_type, a["value"])
                               for a in data["actions"] if a["type"] == action_type},
                 }
             data["roomWalls"] = {address(p):t.walls for p,t in self.board.tiles.items() if t.walls}
